@@ -1,6 +1,6 @@
 ---
 name: filmcraft
-description: Editar vídeo (principalmente gameplay) no FilmCraft para Linux, com o projeto .fcproj aberto na janela e um estilo de edição à escolha (caótico, resenha, cinema, narrador, competitivo, tutorial, shorts). Usar quando pedirem para editar, montar, cortar, legendar ou exportar vídeo, ou citarem o FilmCraft ou um arquivo .fcproj.
+description: Editar vídeo (principalmente gameplay) no FilmCraft para Linux, com o projeto .fcproj aberto na janela e um estilo de edição à escolha (caótico, resenha, cinema, narrador, competitivo, tutorial, shorts). Usar quando citarem o FilmCraft ou um arquivo .fcproj, ou pedirem para editar ou montar um vídeo ou gameplay com cortes, legendas, memes ou efeitos. Não usar para tarefas de um comando só, como converter, comprimir ou aparar um arquivo, nem quando pedirem outro editor.
 ---
 
 # Editar vídeo no FilmCraft (Linux, Flatpak)
