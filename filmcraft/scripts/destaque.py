@@ -2,8 +2,10 @@
 """Gera comandos do FilmCraft (.jsonl) para zoom e para abaixar o volume.
 
   destaque.py zoom CLIPE INICIO FIM [--base 100] [--escala 150]
+  destaque.py lento CLIPE INICIO FIM [--base 100] [--escala 108]
   destaque.py abaixar CLIPE INICIO FIM [INICIO FIM ...] [--base 0] [--db -11] [--juntar 1]
 
+`zoom` entra seco e volta. `lento` cresce de INICIO a FIM e fica lá.
 INICIO e FIM em segundos da linha do tempo. CLIPE vem do `inspect sequence`.
 Em `abaixar`, passe TODAS as falas do clipe de uma vez: as que estão a menos de
 --juntar segundos viram uma só, para o volume não subir no meio da conversa.
@@ -35,12 +37,13 @@ def juntar_falas(falas, distancia):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="modo", required=True)
-    z = sub.add_parser("zoom")
-    z.add_argument("clipe", type=int)
-    z.add_argument("inicio", type=float)
-    z.add_argument("fim", type=float)
-    z.add_argument("--base", type=float, default=100)
-    z.add_argument("--escala", type=float, default=150)
+    for nome, escala in (("zoom", 150), ("lento", 108)):
+        z = sub.add_parser(nome)
+        z.add_argument("clipe", type=int)
+        z.add_argument("inicio", type=float)
+        z.add_argument("fim", type=float)
+        z.add_argument("--base", type=float, default=100)
+        z.add_argument("--escala", type=float, default=escala)
     b = sub.add_parser("abaixar")
     b.add_argument("clipe", type=int)
     b.add_argument("tempos", type=float, nargs="+", metavar="INICIO FIM")
@@ -48,11 +51,12 @@ def main():
     b.add_argument("--db", type=float, default=-11)
     b.add_argument("--juntar", type=float, default=1)
     a = p.parse_args()
-    if a.modo == "zoom":
+    if a.modo != "abaixar":
         if a.inicio < 0 or a.fim - a.inicio < 0.5:
             p.error("INICIO não pode ser negativo e o trecho precisa ter pelo menos 0,5 s")
+        volta = [(a.inicio + 0.15, a.escala), (a.fim - 0.2, a.escala), (a.fim, a.base)]
         quadros(a.clipe, "motion", "scale", [
-            (a.inicio, a.base), (a.inicio + 0.15, a.escala), (a.fim - 0.2, a.escala), (a.fim, a.base)])
+            (a.inicio, a.base), *(volta if a.modo == "zoom" else [(a.fim, a.escala)])])
         return
     falas = list(zip(a.tempos[::2], a.tempos[1::2]))
     if len(a.tempos) % 2 or any(i < 0 or f <= i for i, f in falas):

@@ -99,8 +99,18 @@ A fonte precisa estar instalada no sistema.
 python3 PASTA_DA_SKILL/scripts/destaque.py zoom 14 2.4 3.5 --escala 160 >> edicao.jsonl       # clipe, início, fim
 python3 PASTA_DA_SKILL/scripts/destaque.py abaixar 15 1.0 2.0 2.3 3.0 6.5 8.0 >> edicao.jsonl  # clipe do jogo, início e fim de cada fala
 ```
+`zoom` é seco e volta. Para o zoom suave dos estilos `resenha`, `cinema` e `tutorial`, que cresce e fica:
+```bash
+python3 PASTA_DA_SKILL/scripts/destaque.py lento 14 2.4 8.0 --escala 108 >> edicao.jsonl
+```
 Em `abaixar`, passe **todas as falas de uma vez**; em chamadas separadas, falas próximas se atrapalham. Falas a menos de 1 s viram uma só.
-O zoom é no centro. Para mirar outro ponto, anime também `motion` / `position` e confira o quadro.
+O zoom é no centro. Para mirar outro ponto, anime também `motion` / `position` nos mesmos tempos do zoom, com `"keyframe":true`. A posição final, por eixo, é:
+
+`centro da sequência + (centro da gravação - ponto) x escala / 100`
+
+Exemplo: gravação 1920x1080 em sequência 1920x1080, mirando o ponto (1200, 700) com escala 200: `[480, 220]`. Confira o quadro.
+
+**Escala 100 é o tamanho original em pixels**, não "caber na tela". Gravação 2560x1440 numa sequência 1920x1080 precisa de escala 75; passe `--base 75` e aumente a `--escala` na mesma proporção.
 
 ## Abaixar o jogo sozinho, pelo som da voz
 O FilmCraft escuta a voz e cria os pontos de volume. Precisa de jogo e voz em faixas separadas:
