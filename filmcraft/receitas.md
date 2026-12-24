@@ -102,6 +102,18 @@ python3 PASTA_DA_SKILL/scripts/destaque.py abaixar 15 1.0 2.0 2.3 3.0 6.5 8.0 >>
 Em `abaixar`, passe **todas as falas de uma vez**; em chamadas separadas, falas próximas se atrapalham. Falas a menos de 1 s viram uma só.
 O zoom é no centro. Para mirar outro ponto, anime também `motion` / `position` e confira o quadro.
 
+## Abaixar o jogo sozinho, pelo som da voz
+O FilmCraft escuta a voz e cria os pontos de volume. Precisa de jogo e voz em faixas separadas:
+```json
+{"id":"essentialSound.setType","params":{"clips":[16],"type":"dialogue"}}
+{"id":"essentialSound.setType","params":{"clips":[15],"type":"ambience"}}
+{"id":"essentialSound.set","params":{"clips":[15],"values":{"ducking.reduceDb":-11,"ducking.fadeS":0.3}}}
+{"id":"essentialSound.generateDucking","params":{"clips":[15]}}
+```
+`16` é a voz e `15` é o jogo; passe todos os clipes de cada um. Rode depois dos cortes: a resposta traz os trechos encontrados em `regions`.
+- Ele troca os pontos de volume que o clipe já tinha.
+- Só junta pausas de até 0,25 s. Se o volume ficar subindo e descendo, ou se o microfone tiver ruído, use o `destaque.py abaixar` com os tempos da transcrição.
+
 ## Câmera lenta (replay)
 ```json
 {"id":"clip.speedDuration","params":{"clips":[17,18],"speed":50,"ripple":true,"maintainPitch":true}}
