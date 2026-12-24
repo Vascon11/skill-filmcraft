@@ -33,27 +33,26 @@ O resultado é o **projeto aberto na janela**, com cada plano como clipe e cada 
 
 Comandos prontos e testados: `receitas.md`. Leia antes de montar.
 
-## Abrir a janela e editar ao vivo
-O app aceita comandos em localhost com um token só da sessão. Não mostre o token.
+## Falar com o FilmCraft
+Use sempre `scripts/fc.py`. Ele guarda a porta e o token da sessão, então cada comando funciona sozinho: variáveis e funções do terminal **não** passam de um comando para o outro.
+
+Nesta skill, `fc` é abreviação de `python3 "${CLAUDE_SKILL_DIR}/scripts/fc.py"`. Escreva o comando inteiro ao rodar.
 ```bash
-S=<pasta temporária>; umask 077; openssl rand -hex 32 > $S/fc.token; PORT=47800
-flatpak run --env=FILMCRAFT_CONTROL_TOKEN="$(cat $S/fc.token)" ai.storyteller.filmcraft --control $PORT "$P" &
-fc() { flatpak run --env=FILMCRAFT_CONTROL_TOKEN="$(cat $S/fc.token)" --command=filmcraft-cli ai.storyteller.filmcraft --bridge 127.0.0.1:$PORT "$@"; }
-fc inspect sequence        # leia antes de CADA bloco: a pessoa pode ter mexido
-fc run /caminho/edicao.jsonl
-fc exec file.save
+fc abrir "$P"                     # abre a janela com o projeto
+fc janela inspect sequence        # leia antes de CADA bloco: a pessoa pode ter mexido
+fc janela run /caminho/edicao.jsonl
+fc janela exec file.save
 ```
-Quando a pessoa estiver mexendo, espere o "pode". Se já houver outra janela do FilmCraft, não mexa nela: use outra porta (47801...).
+Quando a pessoa estiver mexendo, espere o "pode". Se já houver outra janela do FilmCraft, não mexa nela: use outra porta (`fc abrir "$P" --porta 47801`). Não mostre o token.
 
 ## Sem janela (SSH, pessoa ausente)
 ```bash
-fc() { flatpak run --command=filmcraft-cli ai.storyteller.filmcraft "$@"; }
-fc --project "$P" --save run edicao.jsonl
+fc arquivo "$P" --save run edicao.jsonl
 ```
-Sem `--save` a alteração se perde. Se o projeto estiver aberto no app sem `--control`, avise: salvar pela janela apaga o que foi feito por aqui.
+Sem `--save` a alteração se perde. Se o projeto estiver aberto numa janela que não foi aberta pelo `fc abrir`, avise: salvar pela janela apaga o que foi feito por aqui.
 
 ## Limites
 - O Flatpak enxerga a home, `/mnt` e `/media`, mas **não `/tmp`**. Use caminhos absolutos.
-- Não adivinhe parâmetros: `fc commands` lista tudo e `fc describe <id>` explica um comando.
+- Não adivinhe parâmetros: `fc solto commands` lista tudo e `fc solto describe <id>` explica um comando.
 - Memes, músicas e áudios famosos podem ter direitos autorais. Prefira material próprio ou de uso livre, guarde o link de origem e avise a pessoa.
 - Não publique nem envie o vídeo a lugar nenhum sem a pessoa pedir.
