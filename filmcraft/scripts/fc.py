@@ -59,10 +59,15 @@ def ponte(sessao, argumentos, **opcoes):
     return subprocess.run(comando, env=ambiente(sessao), **opcoes)
 
 
-def responde(sessao):
+def na_tela(sessao):
+    """O projeto que a janela mostra agora. None se ela não responde, "" se ainda não foi salvo."""
     if not porta_ocupada(sessao["porta"]):
-        return False
-    return ponte(sessao, ["inspect", "project"], capture_output=True).returncode == 0
+        return None
+    r = ponte(sessao, ["inspect", "project"], capture_output=True)
+    try:
+        return json.loads(r.stdout)["path"] or "" if r.returncode == 0 else None
+    except (ValueError, KeyError):
+        return None
 
 
 def ler_sessao():
@@ -90,8 +95,9 @@ def abrir(argumentos):
     if not projeto.is_file():
         erro(f"não achei o projeto {projeto}")
     anterior = ler_sessao()
-    if anterior and responde(anterior):
-        erro(f"já há uma janela aberta por aqui, com {anterior['projeto']}. Use `janela` ou feche-a antes.")
+    aberto = na_tela(anterior) if anterior else None
+    if aberto is not None:
+        erro(f"já há uma janela aberta por aqui, com {aberto or 'um projeto novo'}. Use `janela` ou feche-a antes.")
     if porta_ocupada(porta):
         erro(f"a porta {porta} está em uso. Tente --porta {porta + 1}")
     sessao = {"porta": porta, "token": secrets.token_hex(32), "projeto": str(projeto)}
@@ -102,7 +108,7 @@ def abrir(argumentos):
             [*janela(), "--control", str(porta), str(projeto)], env=ambiente(sessao),
             stdin=subprocess.DEVNULL, stdout=saida, stderr=saida, start_new_session=True)
     for _ in range(60):
-        if responde(sessao):
+        if na_tela(sessao) is not None:
             print(f"Janela aberta com {projeto}")
             return 0
         if processo.poll() not in (None, 0):
@@ -144,9 +150,11 @@ def proteger(argumentos, projeto=None):
     sessao = ler_sessao()
     if not sessao or not porta_ocupada(sessao["porta"]):
         return
-    aberto = Path(sessao["projeto"])
+    # A pessoa pode ter aberto outro projeto pela própria janela. Sem resposta, vale o do `abrir`.
+    aberto = na_tela(sessao)
+    aberto = Path(sessao["projeto"] if aberto is None else aberto).resolve() if aberto != "" else None
     aviso = "este projeto está aberto na janela, e gravar por aqui faria uma edição apagar a outra. Use `janela`."
-    if projeto == aberto and ("--save" in argumentos or "exec" in argumentos or "run" in argumentos):
+    if projeto and projeto == aberto and ("--save" in argumentos or "exec" in argumentos or "run" in argumentos):
         erro(aviso)
     destinos = [argumentos[i + 1] for i, a in enumerate(argumentos[:-1]) if a == "--save-as"]
     try:
