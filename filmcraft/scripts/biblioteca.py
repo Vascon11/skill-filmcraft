@@ -5,7 +5,7 @@
   biblioteca.py atualizar         põe no catálogo uma ficha em branco para cada arquivo novo
   biblioteca.py conferir          mostra as medidas de cada arquivo e o que falta no catálogo
 
-Nada é apagado nem sobrescrito: `atualizar` só acrescenta fichas no fim do catálogo.
+Nenhuma ficha é apagada nem mudada: `atualizar` só acrescenta as novas no fim do catálogo.
 """
 import array
 import json
@@ -65,15 +65,29 @@ def arquivos(base):
                 yield tipo, a, a.relative_to(base / tipo).as_posix()
 
 
+def ler_catalogo(base):
+    bruto = (base / "catalogo.md").read_bytes()
+    if bruto.startswith((b"\xff\xfe", b"\xfe\xff")):
+        texto = bruto.decode("utf-16")
+    else:
+        try:
+            texto = bruto.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            texto = bruto.decode("cp1252", "replace")  # "ANSI" do Bloco de Notas
+    return texto.replace("\r\n", "\n")
+
+
 def fichas(base):
-    texto = (base / "catalogo.md").read_text(encoding="utf-8-sig")
+    texto = ler_catalogo(base)
     partes = re.split(r"^## +(.+?) *$", texto, flags=re.M)
     return dict(zip((n.strip("`") for n in partes[1::2]), partes[2::2]))
 
 
 def tem_uso(ficha):
-    achado = re.search(r"^- Usar quando:(.*?)(?=^- |^#|\Z)", ficha, flags=re.M | re.S)
-    return bool(achado and achado.group(1).strip(" \t\r\n-"))
+    # Aceita maiúsculas ou minúsculas, negrito e -, * ou + como marcador.
+    ficha = ficha.replace("**", "")
+    achado = re.search(r"^[-*+] *usar quando *:(.*?)(?=^[-*+] |^#|\Z)", ficha, flags=re.M | re.S | re.I)
+    return bool(achado and achado.group(1).strip(" \t\r\n-*+"))
 
 
 def medir_som(arquivo):
@@ -119,8 +133,11 @@ def atualizar():
     existentes = fichas(base)
     novos = [nome for _, _, nome in arquivos(base) if nome not in existentes]
     if novos:
-        with open(base / "catalogo.md", "a", encoding="utf-8") as f:
-            f.writelines(FICHA.format(nome=n) for n in novos)
+        # Regrava inteiro em UTF-8, para não misturar duas codificações no mesmo arquivo.
+        texto = ler_catalogo(base).rstrip("\n") + "\n" + "".join(FICHA.format(nome=n) for n in novos)
+        novo = base / "catalogo.novo"
+        novo.write_text(texto, encoding="utf-8")
+        novo.replace(base / "catalogo.md")
     print(f"{len(novos)} ficha(s) nova(s)" + "".join(f"\n  {n}" for n in novos))
 
 
