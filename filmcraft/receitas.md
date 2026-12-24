@@ -96,9 +96,10 @@ A fonte precisa estar instalada no sistema.
 ## Zoom rápido e volume que abaixa na fala
 `scripts/destaque.py` gera as linhas:
 ```bash
-python3 scripts/destaque.py zoom 14 2.4 3.5 --escala 160 >> edicao.jsonl       # clipe, início, fim
-python3 scripts/destaque.py abaixar 15 1.0 2.0 --db -12 >> edicao.jsonl
+python3 PASTA_DA_SKILL/scripts/destaque.py zoom 14 2.4 3.5 --escala 160 >> edicao.jsonl       # clipe, início, fim
+python3 PASTA_DA_SKILL/scripts/destaque.py abaixar 15 1.0 2.0 2.3 3.0 6.5 8.0 >> edicao.jsonl  # clipe do jogo, início e fim de cada fala
 ```
+Em `abaixar`, passe **todas as falas de uma vez**; em chamadas separadas, falas próximas se atrapalham. Falas a menos de 1 s viram uma só.
 O zoom é no centro. Para mirar outro ponto, anime também `motion` / `position` e confira o quadro.
 
 ## Câmera lenta (replay)

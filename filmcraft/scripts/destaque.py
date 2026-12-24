@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Gera comandos do FilmCraft (.jsonl) para zoom rápido e para abaixar o volume.
+"""Gera comandos do FilmCraft (.jsonl) para zoom e para abaixar o volume.
 
   destaque.py zoom CLIPE INICIO FIM [--base 100] [--escala 150]
-  destaque.py abaixar CLIPE INICIO FIM [--base 0] [--db -11]
+  destaque.py abaixar CLIPE INICIO FIM [INICIO FIM ...] [--base 0] [--db -11] [--juntar 1]
 
-INICIO e FIM em segundos da linha do tempo. CLIPE vem de `fc inspect sequence`.
+INICIO e FIM em segundos da linha do tempo. CLIPE vem do `inspect sequence`.
+Em `abaixar`, passe TODAS as falas do clipe de uma vez: as que estão a menos de
+--juntar segundos viram uma só, para o volume não subir no meio da conversa.
 """
 import argparse
 import json
 
 TICKS = 254016000000
+ENTRADA, SAIDA = 0.2, 0.35
 
 
 def quadros(clipe, efeito, parametro, pontos):
@@ -19,28 +22,45 @@ def quadros(clipe, efeito, parametro, pontos):
             "value": valor, "time": round(t * TICKS), "keyframe": True}}))
 
 
+def juntar_falas(falas, distancia):
+    juntas = []
+    for inicio, fim in sorted(falas):
+        if juntas and inicio - juntas[-1][1] < distancia:
+            juntas[-1][1] = max(juntas[-1][1], fim)
+        else:
+            juntas.append([inicio, fim])
+    return juntas
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="modo", required=True)
-    for nome in ("zoom", "abaixar"):
-        s = sub.add_parser(nome)
-        s.add_argument("clipe", type=int)
-        s.add_argument("inicio", type=float)
-        s.add_argument("fim", type=float)
-        s.add_argument("--base", type=float, default=100 if nome == "zoom" else 0)
-        if nome == "zoom":
-            s.add_argument("--escala", type=float, default=150)
-        else:
-            s.add_argument("--db", type=float, default=-11)
+    z = sub.add_parser("zoom")
+    z.add_argument("clipe", type=int)
+    z.add_argument("inicio", type=float)
+    z.add_argument("fim", type=float)
+    z.add_argument("--base", type=float, default=100)
+    z.add_argument("--escala", type=float, default=150)
+    b = sub.add_parser("abaixar")
+    b.add_argument("clipe", type=int)
+    b.add_argument("tempos", type=float, nargs="+", metavar="INICIO FIM")
+    b.add_argument("--base", type=float, default=0)
+    b.add_argument("--db", type=float, default=-11)
+    b.add_argument("--juntar", type=float, default=1)
     a = p.parse_args()
-    if a.inicio < 0 or a.fim - a.inicio < 0.5:
-        p.error("INICIO não pode ser negativo e o trecho precisa ter pelo menos 0,5 s")
     if a.modo == "zoom":
+        if a.inicio < 0 or a.fim - a.inicio < 0.5:
+            p.error("INICIO não pode ser negativo e o trecho precisa ter pelo menos 0,5 s")
         quadros(a.clipe, "motion", "scale", [
             (a.inicio, a.base), (a.inicio + 0.15, a.escala), (a.fim - 0.2, a.escala), (a.fim, a.base)])
-    else:
-        quadros(a.clipe, "volume", "level", [
-            (max(0, a.inicio - 0.2), a.base), (a.inicio, a.db), (a.fim, a.db), (a.fim + 0.35, a.base)])
+        return
+    falas = list(zip(a.tempos[::2], a.tempos[1::2]))
+    if len(a.tempos) % 2 or any(i < 0 or f <= i for i, f in falas):
+        p.error("passe pares INICIO FIM, com INICIO a partir de 0 e FIM maior que INICIO")
+    # Mais perto que isso, a subida de uma fala cruzaria a descida da próxima.
+    for inicio, fim in juntar_falas(falas, max(a.juntar, ENTRADA + SAIDA + 0.05)):
+        antes = [(inicio - ENTRADA, a.base)] if inicio >= ENTRADA else []
+        quadros(a.clipe, "volume", "level", [*antes, (inicio, a.db), (fim, a.db), (fim + SAIDA, a.base)])
 
 
 if __name__ == "__main__":
