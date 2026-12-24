@@ -2,9 +2,9 @@
 
 Imagens e efeitos que a pessoa escolheu, com um `catalogo.md` dizendo **quando usar** cada um. Fica no computador dela, fora da skill.
 ```bash
-python3 PASTA_DA_SKILL/scripts/biblioteca.py conferir     # onde está, medidas e o que falta no catálogo
-python3 PASTA_DA_SKILL/scripts/biblioteca.py atualizar    # ficha em branco para cada arquivo novo
-python3 PASTA_DA_SKILL/scripts/biblioteca.py criar PASTA  # só se ainda não houver uma e a pessoa quiser
+python3 "PASTA_DA_SKILL/scripts/biblioteca.py" conferir     # onde está, medidas e o que falta no catálogo
+python3 "PASTA_DA_SKILL/scripts/biblioteca.py" atualizar    # ficha em branco para cada arquivo novo
+python3 "PASTA_DA_SKILL/scripts/biblioteca.py" criar "PASTA"  # só se ainda não houver uma e a pessoa quiser
 ```
 
 ## Preencher o catálogo com a pessoa
