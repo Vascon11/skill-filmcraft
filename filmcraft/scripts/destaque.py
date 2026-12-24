@@ -12,6 +12,7 @@ Em `abaixar`, passe TODAS as falas do clipe de uma vez: as que estão a menos de
 """
 import argparse
 import json
+import sys
 
 TICKS = 254016000000
 ENTRADA, SAIDA = 0.2, 0.35
@@ -35,6 +36,8 @@ def juntar_falas(falas, distancia):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="modo", required=True)
     for nome, escala in (("zoom", 150), ("lento", 108)):

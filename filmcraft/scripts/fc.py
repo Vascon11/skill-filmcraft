@@ -11,11 +11,14 @@ Exemplos:
   fc.py janela run edicao.jsonl
   fc.py arquivo corte.fcproj --save run edicao.jsonl
 
-FILMCRAFT_CLI e FILMCRAFT_APP trocam o Flatpak por outros executáveis.
+No Linux usa o Flatpak. No Windows procura o FilmCraft, nesta ordem: na pasta escrita em
+~/.config/skill-filmcraft/programa.txt (versão portátil), no PATH e onde o instalador gravou.
+FILMCRAFT_CLI e FILMCRAFT_APP apontam para outros executáveis em qualquer sistema.
 """
 import json
 import os
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -25,17 +28,50 @@ from pathlib import Path
 APP = "ai.storyteller.filmcraft"
 ESTADO = Path.home() / ".cache" / "skill-filmcraft"
 SESSAO = ESTADO / "sessao.json"
+PROGRAMA = Path.home() / ".config" / "skill-filmcraft" / "programa.txt"
+WINDOWS = os.name == "nt"
+
+
+def pastas_do_instalador():
+    import winreg
+    for raiz in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        try:
+            with winreg.OpenKey(raiz, r"Software\FilmCraft") as chave:
+                yield Path(winreg.QueryValueEx(chave, "InstallDir")[0])
+        except OSError:
+            pass
+    for variavel, resto in (("LOCALAPPDATA", "Programs/ArtCraft/FilmCraft"), ("ProgramFiles", "ArtCraft/FilmCraft")):
+        if os.environ.get(variavel):
+            yield Path(os.environ[variavel]) / resto
+
+
+def no_windows(nome):
+    pastas = []
+    if PROGRAMA.is_file():
+        # utf-8-sig: o PowerShell 5.1 e o Bloco de Notas podem gravar um BOM no começo.
+        pastas.append(Path(PROGRAMA.read_text(encoding="utf-8-sig").strip()))
+    achado = shutil.which(nome)
+    if achado:
+        pastas.append(Path(achado).parent)
+    for pasta in [*pastas, *pastas_do_instalador()]:
+        if (pasta / f"{nome}.exe").is_file():
+            return [str(pasta / f"{nome}.exe")]
+    erro(f"não achei o {nome}.exe. Escreva a pasta do FilmCraft em {PROGRAMA}")
 
 
 def cli():
     if os.environ.get("FILMCRAFT_CLI"):
         return [os.environ["FILMCRAFT_CLI"]]
+    if WINDOWS:
+        return no_windows("filmcraft-cli")
     return ["flatpak", "run", "--command=filmcraft-cli", APP]
 
 
 def janela():
     if os.environ.get("FILMCRAFT_APP"):
         return [os.environ["FILMCRAFT_APP"]]
+    if WINDOWS:
+        return no_windows("filmcraft")
     return ["flatpak", "run", APP]
 
 
@@ -97,10 +133,13 @@ def abrir(argumentos):
     sessao = {"porta": porta, "token": secrets.token_hex(32), "projeto": str(projeto)}
     guardar_sessao(sessao)
     registro = ESTADO / "janela.log"
+    # A janela continua aberta depois que este script termina.
+    separado = ({"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP}
+                if WINDOWS else {"start_new_session": True})
     with open(registro, "w", encoding="utf-8") as saida:
         processo = subprocess.Popen(
             [*janela(), "--control", str(porta), str(projeto)], env=ambiente(sessao),
-            stdin=subprocess.DEVNULL, stdout=saida, stderr=saida, start_new_session=True)
+            stdin=subprocess.DEVNULL, stdout=saida, stderr=saida, **separado)
     for _ in range(60):
         if responde(sessao):
             print(f"Janela aberta com {projeto}")
@@ -129,6 +168,9 @@ def no_arquivo(argumentos):
 
 
 def main():
+    # Sem isto, os acentos saem trocados no terminal do Windows.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     modos = {"abrir": abrir, "janela": na_janela, "arquivo": no_arquivo,
              "solto": lambda a: subprocess.run([*cli(), *a]).returncode}
     if len(sys.argv) < 3 or sys.argv[1] not in modos:
