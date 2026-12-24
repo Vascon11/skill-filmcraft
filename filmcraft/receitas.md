@@ -124,6 +124,19 @@ O FilmCraft escuta a voz e cria os pontos de volume. Precisa de jogo e voz em fa
 - Ele troca os pontos de volume que o clipe já tinha.
 - Só junta pausas de até 0,25 s. Se o volume ficar subindo e descendo, ou se o microfone tiver ruído, use o `destaque.py abaixar` com os tempos da transcrição.
 
+## Vertical com fundo desfocado (shorts)
+A mesma gravação duas vezes: embaixo ampliada e desfocada, em cima inteira. Crie a sequência com `width=1080 height=1920`.
+```json
+{"id":"timeline.place","params":{"item":10,"track":"V1","seconds":0,"audio":false,"sourceIn":{"seconds":62.5},"duration":{"seconds":4}}}
+{"id":"timeline.place","params":{"item":10,"track":"V2","audioTrack":"A1","seconds":0,"sourceIn":{"seconds":62.5},"duration":{"seconds":4}}}
+{"id":"effects.apply","params":{"clips":[25],"effect":"gaussian_blur"}}
+{"id":"effects.setParam","params":{"clip":25,"effect":"gaussian_blur","param":"blurriness","value":60}}
+{"id":"effects.setParam","params":{"clip":25,"effect":"gaussian_blur","param":"repeat_edge","value":true}}
+{"id":"effects.setParam","params":{"clip":25,"effect":"motion","param":"scale","value":178}}
+{"id":"effects.setParam","params":{"clip":26,"effect":"motion","param":"scale","value":56.25}}
+```
+`25` é o clipe da V1 e `26` o da V2. As escalas são para gravação 1920x1080; para outros tamanhos, use `1920 / altura x 100` no fundo e `1080 / largura x 100` na frente.
+
 ## Câmera lenta (replay)
 ```json
 {"id":"clip.speedDuration","params":{"clips":[17,18],"speed":50,"ripple":true,"maintainPitch":true}}
