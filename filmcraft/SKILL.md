@@ -38,7 +38,7 @@ Comandos prontos e testados: `receitas.md`. Leia antes de montar.
 ## Falar com o FilmCraft
 Use sempre `scripts/fc.py`. Ele guarda a porta e o token da sessão, então cada comando funciona sozinho: variáveis e funções do terminal **não** passam de um comando para o outro.
 
-Nesta skill, `fc` é abreviação de `python3 "${CLAUDE_SKILL_DIR}/scripts/fc.py"`. Escreva o comando inteiro ao rodar. No Windows, troque `python3` por `py -3`, aqui e em `receitas.md`: lá o `python3` costuma ser só um atalho para a loja.
+Nesta skill, `fc` é abreviação de `python3 "${CLAUDE_SKILL_DIR}/scripts/fc.py"`. Escreva o comando inteiro ao rodar. No Windows, troque `python3` por `py -3` em todos os arquivos desta skill: lá o `python3` costuma ser só um atalho para a loja.
 ```bash
 fc abrir "$P"                     # abre a janela com o projeto
 fc janela inspect sequence        # leia antes de CADA bloco: a pessoa pode ter mexido
