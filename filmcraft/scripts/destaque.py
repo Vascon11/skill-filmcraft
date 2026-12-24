@@ -9,6 +9,7 @@
 INICIO e FIM em segundos da linha do tempo. CLIPE vem do `inspect sequence`.
 Em `abaixar`, passe TODAS as falas do clipe de uma vez: as que estão a menos de
 --juntar segundos viram uma só, para o volume não subir no meio da conversa.
+Ele refaz o volume do clipe do zero: se o clipe já tinha outro volume, passe-o em --base.
 
 Com --saida edicao.jsonl, acrescenta as linhas no fim do arquivo em vez de mostrá-las.
 Prefira isso ao `>>`: o do PowerShell grava de um jeito que o FilmCraft não lê.
@@ -74,7 +75,11 @@ def main():
     falas = list(zip(a.tempos[::2], a.tempos[1::2]))
     if len(a.tempos) % 2 or any(i < 0 or f <= i for i, f in falas):
         p.error("passe pares INICIO FIM, com INICIO a partir de 0 e FIM maior que INICIO")
-    comandos = []
+    # Apaga os pontos de uma vez anterior, para não misturar com os novos.
+    # Desligar a animação é o que limpa tudo (o resetParam só cria mais um ponto). O primeiro
+    # comando garante que ela esteja ligada, senão o segundo ligaria em vez de desligar.
+    comandos = [*quadros(a.clipe, "volume", "level", [(0, a.base)]),
+                {"id": "effects.toggleAnimation", "params": {"clip": a.clipe, "effect": "volume", "param": "level"}}]
     # Mais perto que isso, a subida de uma fala cruzaria a descida da próxima.
     for inicio, fim in juntar_falas(falas, max(a.juntar, ENTRADA + SAIDA + 0.05)):
         antes = [(inicio - ENTRADA, a.base)] if inicio >= ENTRADA else []

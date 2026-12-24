@@ -103,7 +103,7 @@ python3 "PASTA_DA_SKILL/scripts/destaque.py" abaixar 15 1.0 2.0 2.3 3.0 6.5 8.0 
 ```bash
 python3 "PASTA_DA_SKILL/scripts/destaque.py" lento 14 2.4 8.0 --escala 108 --saida edicao.jsonl
 ```
-Em `abaixar`, passe **todas as falas de uma vez**; em chamadas separadas, falas próximas se atrapalham. Falas a menos de 1 s viram uma só.
+Em `abaixar`, passe **todas as falas de uma vez**; cada chamada refaz o volume do clipe do zero e apaga a anterior. Falas a menos de 1 s viram uma só.
 O zoom é no centro. Para mirar outro ponto, anime também `motion` / `position` nos mesmos tempos do zoom, com `"keyframe":true`. A posição final, por eixo, é:
 
 `centro da sequência + (centro da gravação - ponto) x escala / 100`
