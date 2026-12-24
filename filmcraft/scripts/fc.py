@@ -118,19 +118,60 @@ def na_janela(argumentos):
     return ponte(sessao, argumentos).returncode
 
 
+def comandos_pedidos(argumentos):
+    """Os pares (comando, parâmetros) de um `exec` ou das linhas de um `run`."""
+    if "exec" in argumentos:
+        comando, *resto = argumentos[argumentos.index("exec") + 1:] or [""]
+        parametros = {}
+        for r in resto:
+            if r.startswith("{"):
+                parametros.update(json.loads(r))
+            elif "=" in r and not r.startswith("--"):
+                chave, _, valor = r.partition("=")
+                parametros[chave] = valor
+        yield comando, parametros
+    elif "run" in argumentos:
+        for nome in argumentos[argumentos.index("run") + 1:]:
+            if Path(nome).is_file():
+                for linha in Path(nome).read_text(encoding="utf-8-sig").splitlines():
+                    if linha.strip() and not linha.lstrip().startswith("#"):
+                        dados = json.loads(linha)
+                        yield dados.get("id", ""), dados.get("params") or {}
+
+
+def proteger(argumentos, projeto=None):
+    """Para antes de gravar, por fora, no projeto que está aberto na janela."""
+    sessao = ler_sessao()
+    if not sessao or not porta_ocupada(sessao["porta"]):
+        return
+    aberto = Path(sessao["projeto"])
+    aviso = "este projeto está aberto na janela, e gravar por aqui faria uma edição apagar a outra. Use `janela`."
+    if projeto == aberto and ("--save" in argumentos or "exec" in argumentos or "run" in argumentos):
+        erro(aviso)
+    destinos = [argumentos[i + 1] for i, a in enumerate(argumentos[:-1]) if a == "--save-as"]
+    try:
+        destinos += [p["path"] for c, p in comandos_pedidos(argumentos) if c.startswith("file.save") and p.get("path")]
+    except (ValueError, AttributeError):
+        pass  # Comando mal escrito: o próprio FilmCraft explica o erro.
+    if any(Path(d).resolve() == aberto for d in destinos):
+        erro(aviso)
+
+
 def no_arquivo(argumentos):
     if len(argumentos) < 2:
         erro("use: arquivo PROJETO ARGUMENTOS...")
     projeto = Path(argumentos[0]).resolve()
-    sessao = ler_sessao()
-    if "--save" in argumentos and sessao and Path(sessao["projeto"]) == projeto and responde(sessao):
-        erro("este projeto está aberto na janela, e salvar por aqui faria uma edição apagar a outra. Use `janela`.")
+    proteger(argumentos[1:], projeto)
     return subprocess.run([*cli(), "--project", str(projeto), *argumentos[1:]]).returncode
 
 
+def solto(argumentos):
+    proteger(argumentos)
+    return subprocess.run([*cli(), *argumentos]).returncode
+
+
 def main():
-    modos = {"abrir": abrir, "janela": na_janela, "arquivo": no_arquivo,
-             "solto": lambda a: subprocess.run([*cli(), *a]).returncode}
+    modos = {"abrir": abrir, "janela": na_janela, "arquivo": no_arquivo, "solto": solto}
     if len(sys.argv) < 3 or sys.argv[1] not in modos:
         print(__doc__)
         return 0 if sys.argv[1:] in (["-h"], ["--help"]) else 2
