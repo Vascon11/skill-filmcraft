@@ -39,6 +39,7 @@ Importe com `file.import` só o que foi aprovado. Faixas: V3 para memes, A3 para
 - **Lugar:** não cubra a legenda, a vida, o placar nem o próprio lance.
 - **Não abafe a fala:** ponha o som logo depois dela.
 - GIF e vídeo curto também servem; use no máximo a duração deles.
+- **Meme em vídeo com som próprio:** o `"audio":false` acima o deixa mudo. Para ouvi-lo, troque por `"audioTrack":"A4"`, sem outro efeito por cima, e inclua o clipe de som no ajuste de volume abaixo. Na dúvida, pergunte se ela quer o som.
 
 **Volume igual para todos** (sons baixados vêm em alturas bem diferentes). Rode no fim, com todos os clipes de efeito:
 ```json
