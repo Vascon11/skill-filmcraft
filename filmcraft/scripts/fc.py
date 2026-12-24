@@ -95,6 +95,9 @@ def abrir(argumentos):
     if not projeto.is_file():
         erro(f"não achei o projeto {projeto}")
     anterior = ler_sessao()
+    teste = subprocess.run([*cli(), "--project", str(projeto), "inspect", "project"], capture_output=True)
+    if teste.returncode:
+        erro(f"o FilmCraft não conseguiu ler o projeto:\n{teste.stderr.decode('utf-8', 'replace').strip()}")
     aberto = na_tela(anterior) if anterior else None
     if aberto is not None:
         erro(f"já há uma janela aberta por aqui, com {aberto or 'um projeto novo'}. Use `janela` ou feche-a antes.")
@@ -108,13 +111,14 @@ def abrir(argumentos):
             [*janela(), "--control", str(porta), str(projeto)], env=ambiente(sessao),
             stdin=subprocess.DEVNULL, stdout=saida, stderr=saida, start_new_session=True)
     for _ in range(60):
-        if na_tela(sessao) is not None:
+        mostrado = na_tela(sessao)
+        if mostrado and Path(mostrado).resolve() == projeto:
             print(f"Janela aberta com {projeto}")
             return 0
         if processo.poll() not in (None, 0):
             break
         time.sleep(1)
-    erro(f"a janela não respondeu. Veja {registro}")
+    erro(f"a janela não mostrou o projeto. Veja o que aparece nela e o registro em {registro}")
 
 
 def na_janela(argumentos):
