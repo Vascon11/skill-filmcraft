@@ -69,7 +69,7 @@ O FilmCraft 0.21.1 mostra `transcript.generate`, mas vem **sem** reconhecimento 
 ```bash
 ffmpeg -i gravacao.mkv -map 0:a:1 voz-eu.wav        # confira com ffprobe qual faixa é qual
 whisper voz-eu.wav --model small --language pt --word_timestamps True --output_format json
-python3 PASTA_DA_SKILL/scripts/transcricao.py 12 voz-eu.json --pessoa Eu --corrigir uti=ult >> legenda.jsonl
+python3 PASTA_DA_SKILL/scripts/transcricao.py 12 voz-eu.json --pessoa Eu --corrigir uti=ult --saida legenda.jsonl
 ```
 O `12` é o item do arquivo de voz no projeto. Depois de cada `transcript.set`, acrescente ao `.jsonl`:
 ```json
@@ -96,12 +96,12 @@ A fonte precisa estar instalada no sistema.
 ## Zoom rápido e volume que abaixa na fala
 `scripts/destaque.py` gera as linhas:
 ```bash
-python3 PASTA_DA_SKILL/scripts/destaque.py zoom 14 2.4 3.5 --escala 160 >> edicao.jsonl       # clipe, início, fim
-python3 PASTA_DA_SKILL/scripts/destaque.py abaixar 15 1.0 2.0 2.3 3.0 6.5 8.0 >> edicao.jsonl  # clipe do jogo, início e fim de cada fala
+python3 PASTA_DA_SKILL/scripts/destaque.py zoom 14 2.4 3.5 --escala 160 --saida edicao.jsonl       # clipe, início, fim
+python3 PASTA_DA_SKILL/scripts/destaque.py abaixar 15 1.0 2.0 2.3 3.0 6.5 8.0 --saida edicao.jsonl  # clipe do jogo, início e fim de cada fala
 ```
 `zoom` é seco e volta. Para o zoom suave dos estilos `resenha`, `cinema` e `tutorial`, que cresce e fica:
 ```bash
-python3 PASTA_DA_SKILL/scripts/destaque.py lento 14 2.4 8.0 --escala 108 >> edicao.jsonl
+python3 PASTA_DA_SKILL/scripts/destaque.py lento 14 2.4 8.0 --escala 108 --saida edicao.jsonl
 ```
 Em `abaixar`, passe **todas as falas de uma vez**; em chamadas separadas, falas próximas se atrapalham. Falas a menos de 1 s viram uma só.
 O zoom é no centro. Para mirar outro ponto, anime também `motion` / `position` nos mesmos tempos do zoom, com `"keyframe":true`. A posição final, por eixo, é:

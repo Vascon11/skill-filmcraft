@@ -9,6 +9,9 @@
 INICIO e FIM em segundos da linha do tempo. CLIPE vem do `inspect sequence`.
 Em `abaixar`, passe TODAS as falas do clipe de uma vez: as que estão a menos de
 --juntar segundos viram uma só, para o volume não subir no meio da conversa.
+
+Com --saida edicao.jsonl, acrescenta as linhas no fim do arquivo em vez de mostrá-las.
+Prefira isso ao `>>`: o do PowerShell grava de um jeito que o FilmCraft não lê.
 """
 import argparse
 import json
@@ -18,10 +21,18 @@ ENTRADA, SAIDA = 0.2, 0.35
 
 
 def quadros(clipe, efeito, parametro, pontos):
-    for t, valor in pontos:
-        print(json.dumps({"id": "effects.setParam", "params": {
-            "clip": clipe, "effect": efeito, "param": parametro,
-            "value": valor, "time": round(t * TICKS), "keyframe": True}}))
+    return [{"id": "effects.setParam", "params": {
+        "clip": clipe, "effect": efeito, "param": parametro,
+        "value": valor, "time": round(t * TICKS), "keyframe": True}} for t, valor in pontos]
+
+
+def entregar(comandos, saida):
+    texto = "".join(json.dumps(c) + "\n" for c in comandos)
+    if saida:
+        with open(saida, "a", encoding="utf-8", newline="\n") as f:
+            f.write(texto)
+    else:
+        print(texto, end="")
 
 
 def juntar_falas(falas, distancia):
@@ -50,21 +61,25 @@ def main():
     b.add_argument("--base", type=float, default=0)
     b.add_argument("--db", type=float, default=-11)
     b.add_argument("--juntar", type=float, default=1)
+    for s in sub.choices.values():
+        s.add_argument("--saida", metavar="ARQUIVO")
     a = p.parse_args()
     if a.modo != "abaixar":
         if a.inicio < 0 or a.fim - a.inicio < 0.5:
             p.error("INICIO não pode ser negativo e o trecho precisa ter pelo menos 0,5 s")
         volta = [(a.inicio + 0.15, a.escala), (a.fim - 0.2, a.escala), (a.fim, a.base)]
-        quadros(a.clipe, "motion", "scale", [
-            (a.inicio, a.base), *(volta if a.modo == "zoom" else [(a.fim, a.escala)])])
+        entregar(quadros(a.clipe, "motion", "scale", [
+            (a.inicio, a.base), *(volta if a.modo == "zoom" else [(a.fim, a.escala)])]), a.saida)
         return
     falas = list(zip(a.tempos[::2], a.tempos[1::2]))
     if len(a.tempos) % 2 or any(i < 0 or f <= i for i, f in falas):
         p.error("passe pares INICIO FIM, com INICIO a partir de 0 e FIM maior que INICIO")
+    comandos = []
     # Mais perto que isso, a subida de uma fala cruzaria a descida da próxima.
     for inicio, fim in juntar_falas(falas, max(a.juntar, ENTRADA + SAIDA + 0.05)):
         antes = [(inicio - ENTRADA, a.base)] if inicio >= ENTRADA else []
-        quadros(a.clipe, "volume", "level", [*antes, (inicio, a.db), (fim, a.db), (fim + SAIDA, a.base)])
+        comandos += quadros(a.clipe, "volume", "level", [*antes, (inicio, a.db), (fim, a.db), (fim + SAIDA, a.base)])
+    entregar(comandos, a.saida)
 
 
 if __name__ == "__main__":
