@@ -42,10 +42,21 @@ Para remover: `Remove-Item -Recurse ~\.claude\skills\filmcraft`.
 
 Dá para misturar ou [criar o seu](filmcraft/estilos/COMO-CRIAR.md).
 
+## Sua biblioteca de memes e sons
+Você pode ter uma pasta com seus memes e efeitos sonoros e dizer **quando** usar cada um. Peça:
+> Cria minha biblioteca de memes em ~/Vídeos/Biblioteca
+
+1. Jogue os arquivos em `imagens/` e `sons/`.
+2. Diga "atualiza a biblioteca" e descreva quando usar cada um. Pode ser mais de um momento.
+3. Ao editar, o Claude sugere onde cada meme e som entra, e você aprova antes.
+
+A biblioteca fica no seu computador. Cuidado ao compartilhar: memes e áudios podem ter dono.
+
 ## O que tem dentro
 - [`SKILL.md`](filmcraft/SKILL.md): o jeito de trabalhar
 - [`receitas.md`](filmcraft/receitas.md): comandos testados no FilmCraft 0.21.1
 - [`licoes.md`](filmcraft/licoes.md): o que aprendemos com vídeos de verdade
+- [`biblioteca.md`](filmcraft/biblioteca.md): como usar os memes e sons da pessoa
 - [`estilos/`](filmcraft/estilos): as personalidades
 
 ## Dica para gravar
