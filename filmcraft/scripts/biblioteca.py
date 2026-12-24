@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Biblioteca de memes e efeitos sonoros da pessoa, com um catálogo que diz quando usar cada um.
+
+  biblioteca.py criar PASTA       cria imagens/, sons/ e catalogo.md, e guarda onde a biblioteca está
+  biblioteca.py atualizar         põe no catálogo uma ficha em branco para cada arquivo novo
+  biblioteca.py conferir          mostra as medidas de cada arquivo e o que falta no catálogo
+
+Nada é apagado nem sobrescrito: `atualizar` só acrescenta fichas no fim do catálogo.
+"""
+import array
+import json
+import math
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ONDE = Path.home() / ".config" / "skill-filmcraft" / "biblioteca.txt"
+TIPOS = {
+    "imagens": {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".webm"},
+    "sons": {".mp3", ".wav", ".ogg", ".opus", ".m4a", ".flac"},
+}
+INICIO = """# Catálogo da biblioteca
+
+Uma ficha por arquivo. O mais importante é **Usar quando**: escreva quantos momentos quiser, um por linha.
+Ficha com "Usar quando" vazio não é usada.
+
+Exemplo de ficha preenchida (os arquivos do exemplo não existem):
+
+> **gato-julgando.png**
+> - O que é: gato encarando a câmera, sério
+> - Usar quando:
+>   - alguém fala uma besteira
+>   - alguém põe a culpa no jogo
+> - Não usar: momento tenso ou triste
+> - Combina com: grilo.mp3
+"""
+FICHA = """
+## {nome}
+- O que é:
+- Usar quando:
+  -
+- Não usar:
+- Combina com:
+"""
+
+
+def erro(texto):
+    sys.exit(f"biblioteca.py: {texto}")
+
+
+def pasta():
+    if not ONDE.is_file():
+        erro("ainda não há biblioteca. Use: criar PASTA")
+    p = Path(ONDE.read_text(encoding="utf-8-sig").strip())
+    if not (p / "catalogo.md").is_file():
+        erro(f"não achei o catalogo.md em {p}. A pasta mudou de lugar? Use: criar PASTA")
+    return p
+
+
+def arquivos(base):
+    for tipo, extensoes in TIPOS.items():
+        for a in sorted((base / tipo).rglob("*")):
+            if a.is_file() and a.suffix.lower() in extensoes:
+                yield tipo, a, a.relative_to(base / tipo).as_posix()
+
+
+def fichas(base):
+    texto = (base / "catalogo.md").read_text(encoding="utf-8-sig")
+    partes = re.split(r"^## +(.+?) *$", texto, flags=re.M)
+    return dict(zip((n.strip("`") for n in partes[1::2]), partes[2::2]))
+
+
+def tem_uso(ficha):
+    achado = re.search(r"^- Usar quando:(.*?)(?=^- |^#|\Z)", ficha, flags=re.M | re.S)
+    return bool(achado and achado.group(1).strip(" \t\r\n-"))
+
+
+def medir_som(arquivo):
+    taxa = 8000
+    bruto = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arquivo), "-ac", "1", "-ar", str(taxa), "-f", "s16le", "-"],
+                           capture_output=True, check=True).stdout
+    amostras = array.array("h", bruto[:len(bruto) // 2 * 2])
+    pico = max((abs(v) for v in amostras), default=0)
+    if not pico:
+        return "sem som"
+    batida = next(i for i, v in enumerate(amostras) if abs(v) >= pico / 2) / taxa
+    return f"{len(amostras) / taxa:.2f} s, batida em {batida:.2f} s, pico {20 * math.log10(pico / 32768):.0f} dB"
+
+
+def medir_imagem(arquivo):
+    saida = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                            "stream=width,height:format=duration", "-of", "json", str(arquivo)],
+                           capture_output=True, check=True, text=True).stdout
+    dados = json.loads(saida)
+    video = dados["streams"][0]
+    duracao = float(dados.get("format", {}).get("duration") or 0)
+    # Imagem parada também vem com uma duração minúscula.
+    return f"{video['width']}x{video['height']}" + (f", {duracao:.2f} s" if duracao > 0.1 else "")
+
+
+def criar(destino):
+    base = Path(destino).expanduser().resolve()
+    for tipo in TIPOS:
+        (base / tipo).mkdir(parents=True, exist_ok=True)
+    catalogo = base / "catalogo.md"
+    if not catalogo.exists():
+        catalogo.write_text(INICIO, encoding="utf-8")
+    ONDE.parent.mkdir(parents=True, exist_ok=True)
+    ONDE.write_text(str(base), encoding="utf-8")
+    print(f"Biblioteca em {base}")
+
+
+def atualizar():
+    base = pasta()
+    existentes = fichas(base)
+    novos = [nome for _, _, nome in arquivos(base) if nome not in existentes]
+    if novos:
+        with open(base / "catalogo.md", "a", encoding="utf-8") as f:
+            f.writelines(FICHA.format(nome=n) for n in novos)
+    print(f"{len(novos)} ficha(s) nova(s)" + "".join(f"\n  {n}" for n in novos))
+
+
+def conferir():
+    base = pasta()
+    catalogo = fichas(base)
+    print(f"Biblioteca em {base}")
+    vistos = set()
+    for tipo, arquivo, nome in arquivos(base):
+        if nome in vistos:
+            print(f"  ATENÇÃO  {nome}: há uma imagem e um som com o mesmo nome; renomeie um")
+        vistos.add(nome)
+        try:
+            medida = medir_som(arquivo) if tipo == "sons" else medir_imagem(arquivo)
+        except FileNotFoundError:
+            erro("não achei o ffmpeg")
+        except (subprocess.CalledProcessError, KeyError, IndexError):
+            medida = "não consegui ler o arquivo"
+        situacao = "ok" if tem_uso(catalogo.get(nome, "")) else "SEM FICHA" if nome not in catalogo else "FALTA O USO"
+        print(f"  {situacao:<11}  {tipo}/{nome}  ({medida})")
+    for nome in catalogo.keys() - vistos:
+        print(f"  SEM ARQUIVO  {nome}")
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    argumentos = sys.argv[1:]
+    if len(argumentos) == 2 and argumentos[0] == "criar":
+        criar(argumentos[1])
+    elif argumentos == ["atualizar"]:
+        atualizar()
+    elif argumentos == ["conferir"]:
+        conferir()
+    else:
+        print(__doc__)
+        return 0 if argumentos in (["-h"], ["--help"]) else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
