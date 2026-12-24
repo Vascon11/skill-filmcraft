@@ -29,7 +29,7 @@ O resultado é o **projeto aberto na janela**, com cada plano como clipe e cada 
 2. **Analise a gravação** (`licoes.md`, parte 1): faixas de áudio, transcrição, momentos bons **pela fala e pela imagem**.
 3. **Monte um primeiro corte** e mostre. Para estilo novo, faça antes um **teste de 2 minutos**.
 4. **Refine** com o que a pessoa disser. Anote as preferências dela para os próximos vídeos.
-5. **Confira** (lista no fim de `licoes.md`) e exporte quando pedirem.
+5. **Confira** (lista no fim de `licoes.md`) e exporte quando pedirem. Sempre com as duas opções da placa ("Exportar rápido", em `receitas.md`): fica várias vezes mais rápido.
 
 Comandos prontos e testados: `receitas.md`. Leia antes de montar.
 

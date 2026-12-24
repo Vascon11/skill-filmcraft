@@ -9,8 +9,30 @@ fc probe video.mp4
 fc exec file.newSequence name=Corte width=1920 height=1080 fps=60 video=5 audio=4 --save-as "$P"
 fc --project "$P" --save exec file.import '{"paths":["/abs/video.mp4","/abs/pop.wav","/abs/meme.png"]}'
 fc --project "$P" render --seconds 3 --out quadro.png
-fc --project "$P" export final.mp4          # export --list-presets mostra os formatos
+fc --project "$P" export final.mp4 --settings '{"hardwareEncoding":"auto"}' --gpu-rendering auto
 ```
+`export --list-presets` mostra os formatos.
+
+## Exportar rápido (placa de vídeo)
+Na linha de comando, a placa vem **desligada**. São duas opções, e o ganho grande só aparece com **as duas juntas**:
+- `--settings '{"hardwareEncoding":"auto"}'`: a placa codifica o vídeo.
+- `--gpu-rendering auto`: a placa monta os quadros.
+
+Medido em 1080p60 H.264, com legendas, num Ryzen 7 5700X e RTX 3060 (trechos de 10 a 30 s):
+
+| Modo | Quadros por segundo |
+|---|---|
+| Nenhuma das duas | 24 |
+| Só `hardwareEncoding` | 34 |
+| **As duas** | **113 a 179** |
+| As duas, 2 pedaços ao mesmo tempo | 193 no total |
+| ProRes com `--gpu-rendering auto` | 49 |
+
+- Confira na saída: `"encoder": "NVENC"` é a placa NVIDIA; `"software"` é o processador. Com `auto`, ele volta ao processador se a placa não servir.
+- A imagem saiu praticamente idêntica (SSIM 0,992) e o som, igual. Mesmo assim, olhe alguns quadros antes de publicar.
+- Três pedaços ao mesmo tempo não ganharam nada: o limite passa a ser o codificador da placa.
+- Exportar em ProRes para converter depois foi mais lento e ocupa uns 55 MB por segundo de vídeo.
+- Só testado em NVIDIA. Lento mesmo com as duas? Rode `flatpak update`: depois de atualizar o driver, o Flatpak precisa da extensão NVIDIA da mesma versão.
 
 ## Colocar um trecho (o jeito mais seguro de cortar)
 ```json
