@@ -13,7 +13,7 @@ O resultado é o **projeto aberto na janela**, com cada plano como clipe e cada 
 - Depois de cada bloco: salve, diga o que mudou e espere a pessoa olhar.
 
 ## Passo a passo
-1. **Pergunte o estilo**, se a pessoa não disse. Leia só o arquivo escolhido em `estilos/`. Estilos criados pela pessoa ficam em `~/.config/skill-filmcraft/estilos/`; olhe lá também:
+1. **Pergunte o estilo**, se a pessoa não disse. Sem resposta ou com "tanto faz", use `resenha`. Leia só o arquivo escolhido em `estilos/`. Estilos criados pela pessoa ficam em `~/.config/skill-filmcraft/estilos/`; olhe lá também:
 
 | Estilo | Para quê |
 |---|---|
@@ -26,6 +26,7 @@ O resultado é o **projeto aberto na janela**, com cada plano como clipe e cada 
 | `shorts` | Vertical, até 60 s |
 
    Dá para misturar ("resenha com um pouco de caótico"): use a base do primeiro e só os enfeites do segundo.
+   Se o estilo e o `licoes.md` discordarem (duração dos trechos, abertura, texto), **vale o estilo**.
 2. **Analise a gravação** (`licoes.md`, parte 1): faixas de áudio, transcrição, momentos bons **pela fala e pela imagem**.
 3. **Monte um primeiro corte** e mostre. Para estilo novo, faça antes um **teste de 2 minutos**.
 4. **Refine** com o que a pessoa disser. Anote as preferências dela em `~/.config/skill-filmcraft/preferencias.md` e leia esse arquivo no começo de cada vídeo, se existir.
