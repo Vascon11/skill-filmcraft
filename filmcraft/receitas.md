@@ -150,6 +150,7 @@ Passe o vídeo **e** o áudio do trecho, senão eles se separam. Gravação em 6
 Faça **antes** de pôr textos e zoom: ele empurra tudo, parte em dois o texto que estiver no ponto e o quadro congelado sai **sem o zoom**.
 
 ## Pegadinhas
+- `seconds` muda de sentido: em `timeline.place` é **onde** o clipe entra; em `graphics.newText` é **quanto dura** o texto (o lugar vai em `time`, em ticks).
 - `timeline.razor` só aceita `time` em ticks, e com `track` corta só aquela faixa (corte V1 **e** A1).
 - `timeline.delete` com `ripple` falha se outra faixa atrapalhar a sincronia. Ponha textos e efeitos por último.
 - Deu erro no `run`? Use `inspect` antes de repetir, para não duplicar clipes.
