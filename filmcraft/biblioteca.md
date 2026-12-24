@@ -43,9 +43,12 @@ Importe com `file.import` só o que foi aprovado. Faixas: V3 para memes, A3 para
 
 **Volume igual para todos** (sons baixados vêm em alturas bem diferentes). Rode no fim, com todos os clipes de efeito:
 ```json
+{"id":"timeline.setTrack","params":{"track":"A3","volumeDb":0}}
 {"id":"essentialSound.setType","params":{"clips":[23,24],"type":"sfx"}}
 {"id":"essentialSound.autoMatch","params":{"clips":[23,24],"target":-21}}
 ```
+O primeiro comando desfaz o `volumeDb` -6 de "Imagem ou meme por cima", em `receitas.md`; os dois juntos deixariam os efeitos baixos demais.
+
 Sons com menos de 0,4 s voltam como `"skipped":"silent"`. Neles, ajuste à mão com `-17 - pico` (o pico está no `conferir`): pico de -6 dB pede -11.
 ```json
 {"id":"effects.setParam","params":{"clip":25,"effect":"volume","param":"level","value":-11}}
