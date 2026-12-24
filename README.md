@@ -47,6 +47,7 @@ Dá para misturar ou [criar o seu](filmcraft/estilos/COMO-CRIAR.md).
 - [`receitas.md`](filmcraft/receitas.md): comandos testados no FilmCraft 0.21.1
 - [`licoes.md`](filmcraft/licoes.md): o que aprendemos com vídeos de verdade
 - [`estilos/`](filmcraft/estilos): as personalidades
+- [`midia/`](filmcraft/midia/LISTA.md): sons, figuras e memes de uso livre, prontos para usar
 
 ## Dica para gravar
 Separe jogo, microfone e Discord em **faixas de áudio diferentes** no OBS. É o que mais muda a qualidade da edição.
