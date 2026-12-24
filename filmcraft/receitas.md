@@ -1,6 +1,6 @@
 # Receitas testadas (FilmCraft 0.21.1, Flatpak, Linux)
 
-`fc` é o `scripts/fc.py` e `PASTA_DA_SKILL` é a pasta dele; o caminho completo está no `SKILL.md`. Mantenha as aspas: o caminho pode ter espaço. Um comando por linha num arquivo `.jsonl`; troque os IDs pelos que os comandos devolvem ou pelos do `inspect sequence`.
+`fc` é o `scripts/fc.py` e `PASTA_DA_SKILL` é a pasta onde está o `SKILL.md`, que mostra o caminho completo. Mantenha as aspas: o caminho pode ter espaço. Um comando por linha num arquivo `.jsonl`; troque os IDs pelos que os comandos devolvem ou pelos do `inspect sequence`.
 **Tempo em ticks: 1 segundo = 254016000000.** Nas receitas abaixo, `time` é o tempo na linha do tempo.
 
 ## Criar o projeto (antes de abrir a janela)
