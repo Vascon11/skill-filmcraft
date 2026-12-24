@@ -1,0 +1,59 @@
+---
+name: filmcraft
+description: Editar vídeo (principalmente gameplay) no FilmCraft para Linux, com o projeto .fcproj aberto na janela e um estilo de edição à escolha (caótico, resenha, cinema, narrador, competitivo, tutorial, shorts). Usar quando pedirem para editar, montar, cortar, legendar ou exportar vídeo, ou citarem o FilmCraft ou um arquivo .fcproj.
+---
+
+# Editar vídeo no FilmCraft (Linux, Flatpak)
+
+## Regra principal
+O resultado é o **projeto aberto na janela**, com cada plano como clipe e cada coisa na sua faixa, para a pessoa mexer junto.
+- Não gere o vídeo final por fora com ffmpeg/Python. Scripts servem para **preparar material** (transcrição, efeito sonoro, limpeza de áudio) e para gerar a lista de comandos.
+- Exporte só quando pedirem. Para conferir, use `render --seconds` e **olhe a imagem**.
+- Nunca altere a gravação original. Antes de editar um projeto que já existe: `cp p.fcproj p_AAAA-MM-DD_HHMM.fcproj`.
+- Depois de cada bloco: salve, diga o que mudou e espere a pessoa olhar.
+
+## Passo a passo
+1. **Pergunte o estilo**, se a pessoa não disse. Leia só o arquivo escolhido em `estilos/`:
+
+| Estilo | Para quê |
+|---|---|
+| `resenha` | Jogar com amigos; as falas mandam. **Padrão** |
+| `caotico` | Memes, zoom, efeitos e falas gigantes, inclusive em vídeo longo |
+| `cinema` | Jogo bonito ou com história; planos longos, pouco texto |
+| `narrador` | Contar uma história com começo, meio e fim |
+| `competitivo` | Melhores jogadas, replay e câmera lenta |
+| `tutorial` | Ensinar algo, calmo e claro |
+| `shorts` | Vertical, até 60 s |
+
+   Dá para misturar ("resenha com um pouco de caótico"): use a base do primeiro e só os enfeites do segundo.
+2. **Analise a gravação** (`licoes.md`, parte 1): faixas de áudio, transcrição, momentos bons **pela fala e pela imagem**.
+3. **Monte um primeiro corte** e mostre. Para estilo novo, faça antes um **teste de 2 minutos**.
+4. **Refine** com o que a pessoa disser. Anote as preferências dela para os próximos vídeos.
+5. **Confira** (lista no fim de `licoes.md`) e exporte quando pedirem.
+
+Comandos prontos e testados: `receitas.md`. Leia antes de montar.
+
+## Abrir a janela e editar ao vivo
+O app aceita comandos em localhost com um token só da sessão. Não mostre o token.
+```bash
+S=<pasta temporária>; umask 077; openssl rand -hex 32 > $S/fc.token; PORT=47800
+flatpak run --env=FILMCRAFT_CONTROL_TOKEN="$(cat $S/fc.token)" ai.storyteller.filmcraft --control $PORT "$P" &
+fc() { flatpak run --env=FILMCRAFT_CONTROL_TOKEN="$(cat $S/fc.token)" --command=filmcraft-cli ai.storyteller.filmcraft --bridge 127.0.0.1:$PORT "$@"; }
+fc inspect sequence        # leia antes de CADA bloco: a pessoa pode ter mexido
+fc run /caminho/edicao.jsonl
+fc exec file.save
+```
+Quando a pessoa estiver mexendo, espere o "pode". Se já houver outra janela do FilmCraft, não mexa nela: use outra porta (47801...).
+
+## Sem janela (SSH, pessoa ausente)
+```bash
+fc() { flatpak run --command=filmcraft-cli ai.storyteller.filmcraft "$@"; }
+fc --project "$P" --save run edicao.jsonl
+```
+Sem `--save` a alteração se perde. Se o projeto estiver aberto no app sem `--control`, avise: salvar pela janela apaga o que foi feito por aqui.
+
+## Limites
+- O Flatpak enxerga a home, `/mnt` e `/media`, mas **não `/tmp`**. Use caminhos absolutos.
+- Não adivinhe parâmetros: `fc commands` lista tudo e `fc describe <id>` explica um comando.
+- Memes, músicas e áudios famosos podem ter direitos autorais. Prefira material próprio ou de uso livre, guarde o link de origem e avise a pessoa.
+- Não publique nem envie o vídeo a lugar nenhum sem a pessoa pedir.

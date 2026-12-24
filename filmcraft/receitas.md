@@ -1,0 +1,60 @@
+# Receitas testadas (FilmCraft 0.21.1, Flatpak, Linux)
+
+Um comando por linha num arquivo `.jsonl`; rode com `fc run arquivo.jsonl`. Troque os IDs pelos que os comandos devolvem ou por `fc inspect sequence`.
+**Tempo em ticks: 1 segundo = 254016000000.** Nas receitas abaixo, `time` é o tempo na linha do tempo.
+
+## Criar, importar, conferir, exportar
+```bash
+fc probe video.mp4
+fc exec file.newSequence name=Corte width=1920 height=1080 fps=60 video=5 audio=4 --save-as "$P"
+fc --project "$P" --save exec file.import '{"paths":["/abs/video.mp4","/abs/pop.wav","/abs/meme.png"]}'
+fc --project "$P" render --seconds 3 --out quadro.png
+fc --project "$P" export final.mp4          # export --list-presets mostra os formatos
+```
+
+## Colocar um trecho (o jeito mais seguro de cortar)
+```json
+{"id":"timeline.place","params":{"item":10,"track":"V1","audioTrack":"A1","seconds":0,"sourceIn":{"seconds":62.5},"duration":{"seconds":4}}}
+```
+
+## Imagem ou meme por cima, com efeito sonoro
+```json
+{"id":"timeline.place","params":{"item":12,"track":"V3","seconds":1,"duration":{"seconds":1.2}}}
+{"id":"effects.setParam","params":{"clip":19,"effect":"motion","param":"scale","value":80}}
+{"id":"timeline.place","params":{"item":11,"track":"A3","seconds":1}}
+{"id":"timeline.setTrack","params":{"track":"A3","name":"Efeitos","volumeDb":-6}}
+```
+
+## Fala gigante
+`track` aqui é o índice da faixa de vídeo **contando do zero** (3 = V4). `newClip` evita que o texto entre num gráfico já existente.
+```json
+{"id":"graphics.newText","params":{"text":"LADRÃO!","position":[960,600],"size":260,"font":"Comic Relief","fontStyle":"Bold","seconds":1,"track":3,"time":635040000000,"newClip":true}}
+{"id":"graphics.set","params":{"clip":22,"props":{"align":"center","fill_color":"#ffe61e","stroke":true,"stroke_color":"#000000","stroke_width":22,"rotation":-4}}}
+```
+A fonte precisa estar instalada no sistema.
+
+## Zoom rápido e volume que abaixa na fala
+`scripts/destaque.py` gera as linhas:
+```bash
+python3 scripts/destaque.py zoom 14 2.4 3.5 --escala 160 >> edicao.jsonl       # clipe, início, fim
+python3 scripts/destaque.py abaixar 15 1.0 2.0 --db -12 >> edicao.jsonl
+```
+O zoom é no centro. Para mirar outro ponto, anime também `motion` / `position` e confira o quadro.
+
+## Câmera lenta (replay)
+```json
+{"id":"clip.speedDuration","params":{"clips":[17,18],"speed":50,"ripple":true,"maintainPitch":true}}
+```
+Passe o vídeo **e** o áudio do trecho, senão eles se separam. Gravação em 60 qps aguenta 50%; abaixo disso fica travado.
+
+## Congelar o quadro
+```json
+{"id":"clip.insertFrameHoldSegment","params":{"clip":14,"time":762048000000,"seconds":1}}
+```
+Faça **antes** de pôr textos e zoom: ele empurra tudo, parte em dois o texto que estiver no ponto e o quadro congelado sai **sem o zoom**.
+
+## Pegadinhas
+- `timeline.razor` só aceita `time` em ticks, e com `track` corta só aquela faixa (corte V1 **e** A1).
+- `timeline.delete` com `ripple` falha se outra faixa atrapalhar a sincronia. Ponha textos e efeitos por último.
+- Deu erro no `run`? Use `inspect` antes de repetir, para não duplicar clipes.
+- Muitos clipes: um `.jsonl` só é muito mais rápido que um comando por vez.

@@ -1,0 +1,41 @@
+# skill-filmcraft
+
+Skill para o [Claude Code](https://claude.com/claude-code) editar vídeos, principalmente gameplays, no [FilmCraft](https://getartcraft.com/apps/filmcraft). Feita para **Linux**.
+
+O Claude monta o projeto **na janela do FilmCraft**, com tudo em faixas separadas, e você mexe junto. Não é um gerador que cospe um vídeo pronto.
+
+## Instalar
+Precisa do Claude Code, do FilmCraft em **Flatpak** e do `ffmpeg`.
+```bash
+git clone https://github.com/Vascon11/skill-filmcraft
+cd skill-filmcraft
+./instalar.sh
+```
+Abra uma sessão nova do Claude Code. Para remover: `rm -r ~/.claude/skills/filmcraft`.
+
+## Usar
+> Edita a gravação ~/Vídeos/partida.mp4 no estilo caótico. Faz um teste de 2 minutos primeiro.
+
+## Personalidades
+| Estilo | Em uma frase | Situação |
+|---|---|---|
+| **resenha** | Deixa a conversa rolar. O jogo é a desculpa. | Usado em vídeo publicado |
+| **caotico** | Se passou 8 segundos e nada aconteceu, eu faço acontecer. | Experimental |
+| **cinema** | Deixa a imagem falar. | Experimental |
+| **narrador** | Tudo começou com uma péssima ideia. | Experimental |
+| **competitivo** | Mostra a jogada. Agora mostra de novo, devagar. | Experimental |
+| **tutorial** | Primeiro o resultado, depois o caminho. | Experimental |
+| **shorts** | Um lance. Um motivo para ver de novo. | Experimental |
+
+Dá para misturar ou [criar o seu](filmcraft/estilos/COMO-CRIAR.md).
+
+## O que tem dentro
+- [`SKILL.md`](filmcraft/SKILL.md): o jeito de trabalhar
+- [`receitas.md`](filmcraft/receitas.md): comandos testados no FilmCraft 0.21.1
+- [`licoes.md`](filmcraft/licoes.md): o que aprendemos com vídeos de verdade
+- [`estilos/`](filmcraft/estilos): as personalidades
+
+## Dica para gravar
+Separe jogo, microfone e Discord em **faixas de áudio diferentes** no OBS. É o que mais muda a qualidade da edição.
+
+Projeto pessoal, sem ligação com o FilmCraft nem com a Anthropic.
