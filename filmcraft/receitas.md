@@ -1,4 +1,4 @@
-# Receitas testadas (FilmCraft 0.21.1, Flatpak, Linux)
+# Receitas testadas (FilmCraft 0.21.1)
 
 `fc` é o `scripts/fc.py` e `PASTA_DA_SKILL` é a pasta dele; o caminho completo está no `SKILL.md`. Um comando por linha num arquivo `.jsonl`; troque os IDs pelos que os comandos devolvem ou pelos do `inspect sequence`.
 **Tempo em ticks: 1 segundo = 254016000000.** Nas receitas abaixo, `time` é o tempo na linha do tempo.
@@ -49,7 +49,7 @@ Medido em 1080p60 H.264, com legendas, num Ryzen 7 5700X e RTX 3060 (trechos de 
 - A imagem saiu praticamente idêntica (SSIM 0,992) e o som, igual. Mesmo assim, olhe alguns quadros antes de publicar.
 - Três pedaços ao mesmo tempo não ganharam nada: o limite passa a ser o codificador da placa.
 - Exportar em ProRes para converter depois foi mais lento e ocupa uns 55 MB por segundo de vídeo.
-- Só testado em NVIDIA. Lento mesmo com as duas? Rode `flatpak update`: depois de atualizar o driver, o Flatpak precisa da extensão NVIDIA da mesma versão.
+- Só testado em NVIDIA. Lento mesmo com as duas, no Linux? Rode `flatpak update`: depois de atualizar o driver, o Flatpak precisa da extensão NVIDIA da mesma versão.
 
 ## Colocar um trecho (o jeito mais seguro de cortar)
 ```json

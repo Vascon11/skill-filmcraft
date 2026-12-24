@@ -1,9 +1,9 @@
 ---
 name: filmcraft
-description: Editar vídeo (principalmente gameplay) no FilmCraft para Linux, com o projeto .fcproj aberto na janela e um estilo de edição à escolha (caótico, resenha, cinema, narrador, competitivo, tutorial, shorts). Usar quando citarem o FilmCraft ou um arquivo .fcproj, ou pedirem para editar ou montar um vídeo ou gameplay com cortes, legendas, memes ou efeitos. Não usar para tarefas de um comando só, como converter, comprimir ou aparar um arquivo, nem quando pedirem outro editor.
+description: Editar vídeo (principalmente gameplay) no FilmCraft (Linux ou Windows), com o projeto .fcproj aberto na janela e um estilo de edição à escolha (caótico, resenha, cinema, narrador, competitivo, tutorial, shorts). Usar quando citarem o FilmCraft ou um arquivo .fcproj, ou pedirem para editar ou montar um vídeo ou gameplay com cortes, legendas, memes ou efeitos. Não usar para tarefas de um comando só, como converter, comprimir ou aparar um arquivo, nem quando pedirem outro editor.
 ---
 
-# Editar vídeo no FilmCraft (Linux, Flatpak)
+# Editar vídeo no FilmCraft (Linux ou Windows)
 
 ## Regra principal
 O resultado é o **projeto aberto na janela**, com cada plano como clipe e cada coisa na sua faixa, para a pessoa mexer junto.
@@ -37,7 +37,7 @@ Comandos prontos e testados: `receitas.md`. Leia antes de montar.
 ## Falar com o FilmCraft
 Use sempre `scripts/fc.py`. Ele guarda a porta e o token da sessão, então cada comando funciona sozinho: variáveis e funções do terminal **não** passam de um comando para o outro.
 
-Nesta skill, `fc` é abreviação de `python3 "${CLAUDE_SKILL_DIR}/scripts/fc.py"`. Escreva o comando inteiro ao rodar.
+Nesta skill, `fc` é abreviação de `python3 "${CLAUDE_SKILL_DIR}/scripts/fc.py"`. Escreva o comando inteiro ao rodar. No Windows, troque `python3` por `py -3`, aqui e em `receitas.md`: lá o `python3` costuma ser só um atalho para a loja.
 ```bash
 fc abrir "$P"                     # abre a janela com o projeto
 fc janela inspect sequence        # leia antes de CADA bloco: a pessoa pode ter mexido
@@ -53,7 +53,9 @@ fc arquivo "$P" --save run edicao.jsonl
 Sem `--save` a alteração se perde. Se o projeto estiver aberto numa janela que não foi aberta pelo `fc abrir`, avise: salvar pela janela apaga o que foi feito por aqui.
 
 ## Limites
-- O Flatpak enxerga a home, `/mnt` e `/media`, mas **não `/tmp`**. Use caminhos absolutos.
+- **Linux:** o Flatpak enxerga a home, `/mnt` e `/media`, mas **não `/tmp`**. Use caminhos absolutos.
+- **Windows:** dentro de JSON, escreva os caminhos com barra normal (`C:/Users/ana/Videos/partida.mp4`). Se a pessoa usa a versão portátil, a pasta do programa vai em `~/.config/skill-filmcraft/programa.txt`.
+- **Windows:** o Bash do Claude Code entende `/tmp` e `/c/...`, mas o FilmCraft não. Passe `C:/...` para ele.
 - Não adivinhe parâmetros: `fc solto commands` lista tudo e `fc solto describe <id>` explica um comando.
 - Memes, músicas e áudios famosos podem ter direitos autorais. Prefira material próprio ou de uso livre, guarde o link de origem e avise a pessoa.
 - Não publique nem envie o vídeo a lugar nenhum sem a pessoa pedir.

@@ -1,10 +1,10 @@
 # skill-filmcraft
 
-Skill para o [Claude Code](https://claude.com/claude-code) editar vídeos, principalmente gameplays, no [FilmCraft](https://getartcraft.com/apps/filmcraft). Feita para **Linux**.
+Skill para o [Claude Code](https://claude.com/claude-code) editar vídeos, principalmente gameplays, no [FilmCraft](https://getartcraft.com/apps/filmcraft). Funciona no **Linux** e no **Windows**.
 
 O Claude monta o projeto **na janela do FilmCraft**, com tudo em faixas separadas, e você mexe junto. Não é um gerador que cospe um vídeo pronto.
 
-## Instalar
+## Instalar no Linux
 Precisa do Claude Code, do FilmCraft em **Flatpak**, do `ffmpeg` e do Python 3. Para legendar, também do [Whisper](https://github.com/openai/whisper).
 ```bash
 git clone https://github.com/Vascon11/skill-filmcraft
@@ -12,6 +12,19 @@ cd skill-filmcraft
 ./instalar.sh
 ```
 Abra uma sessão nova do Claude Code. Para remover: `rm -r ~/.claude/skills/filmcraft`.
+
+## Instalar no Windows
+Precisa do Claude Code, do [FilmCraft](https://getartcraft.com/apps/filmcraft) (instalado ou portátil), do Git, do `ffmpeg` e do [Python 3](https://www.python.org/downloads/). No PowerShell:
+```powershell
+git clone https://github.com/Vascon11/skill-filmcraft
+cd skill-filmcraft
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1
+```
+Na versão portátil do FilmCraft, diga onde ela está:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1 -FilmCraft "C:\caminho\da\pasta"
+```
+Para remover: `Remove-Item -Recurse ~\.claude\skills\filmcraft`.
 
 ## Usar
 > Edita a gravação ~/Vídeos/partida.mp4 no estilo caótico. Faz um teste de 2 minutos primeiro.
