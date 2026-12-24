@@ -77,15 +77,18 @@ def tem_uso(ficha):
 
 
 def medir_som(arquivo):
-    taxa = 8000
-    bruto = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arquivo), "-ac", "1", "-ar", str(taxa), "-f", "s16le", "-"],
+    # Taxa cheia e canais separados: reduzir a taxa apaga os agudos, e somar os canais pode anular o som.
+    taxa = 48000
+    canais = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels",
+                                 "-of", "csv=p=0", str(arquivo)], capture_output=True, check=True, text=True).stdout)
+    bruto = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arquivo), "-map", "0:a:0", "-ar", str(taxa), "-f", "s16le", "-"],
                            capture_output=True, check=True).stdout
     amostras = array.array("h", bruto[:len(bruto) // 2 * 2])
     pico = max((abs(v) for v in amostras), default=0)
     if not pico:
         return "sem som"
-    batida = next(i for i, v in enumerate(amostras) if abs(v) >= pico / 2) / taxa
-    return f"{len(amostras) / taxa:.2f} s, batida em {batida:.2f} s, pico {20 * math.log10(pico / 32768):.0f} dB"
+    batida = next(i for i, v in enumerate(amostras) if abs(v) >= pico / 2) / canais / taxa
+    return f"{len(amostras) / canais / taxa:.2f} s, batida em {batida:.2f} s, pico {20 * math.log10(pico / 32768):.0f} dB"
 
 
 def medir_imagem(arquivo):
@@ -134,7 +137,7 @@ def conferir():
             medida = medir_som(arquivo) if tipo == "sons" else medir_imagem(arquivo)
         except FileNotFoundError:
             erro("não achei o ffmpeg")
-        except (subprocess.CalledProcessError, KeyError, IndexError):
+        except (subprocess.CalledProcessError, KeyError, IndexError, ValueError):
             medida = "não consegui ler o arquivo"
         situacao = "ok" if tem_uso(catalogo.get(nome, "")) else "SEM FICHA" if nome not in catalogo else "FALTA O USO"
         print(f"  {situacao:<11}  {tipo}/{nome}  ({medida})")
