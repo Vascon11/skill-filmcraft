@@ -71,7 +71,7 @@ ffmpeg -i gravacao.mkv -map 0:a:1 voz-eu.wav        # confira com ffprobe qual f
 whisper voz-eu.wav --model small --language pt --word_timestamps True --output_format json
 python3 "PASTA_DA_SKILL/scripts/transcricao.py" 12 voz-eu.json --pessoa Eu --corrigir uti=ult --saida legenda.jsonl
 ```
-O `12` é o item do arquivo de voz no projeto. Depois de cada `transcript.set`, acrescente ao `.jsonl`:
+O `12` é o item do arquivo de voz no projeto. `--corrigir` aceita várias trocas, também de mais de uma palavra: `--corrigir uti=ult "counter straique=Counter-Strike"`. Depois de cada `transcript.set`, acrescente ao `.jsonl`:
 ```json
 {"id":"transcript.createCaptions","params":{"maxChars":38,"lines":1,"name":"Eu"}}
 {"id":"transcript.delete","params":{"items":[12]}}
