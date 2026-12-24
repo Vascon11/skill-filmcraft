@@ -5,7 +5,7 @@ Skill para o [Claude Code](https://claude.com/claude-code) editar vídeos, princ
 O Claude monta o projeto **na janela do FilmCraft**, com tudo em faixas separadas, e você mexe junto. Não é um gerador que cospe um vídeo pronto.
 
 ## Instalar
-Precisa do Claude Code, do FilmCraft em **Flatpak** e do `ffmpeg`.
+Precisa do Claude Code, do FilmCraft em **Flatpak**, do `ffmpeg` e do Python 3. Para legendar, também do [Whisper](https://github.com/openai/whisper).
 ```bash
 git clone https://github.com/Vascon11/skill-filmcraft
 cd skill-filmcraft

@@ -5,7 +5,7 @@ Aprendidas editando gameplays longas (a maior: quase 3 horas viraram 43 minutos)
 ## 1. Analisar antes de cortar
 - **Grave em faixas separadas:** jogo, seu microfone e Discord. Confira com `ffprobe`. Sem isso não dá para abaixar só o jogo.
 - Confira **antes de gravar** o volume dentro do jogo e se o microfone está entrando na gravação.
-- Transcreva cada faixa de voz com o tempo de cada palavra (Whisper serve). Corrija nomes e termos do jogo: a transcrição erra muito neles.
+- Transcreva cada faixa de voz com o tempo de cada palavra (Whisper serve; passo a passo em "Legenda de todas as falas", em `receitas.md`). Corrija nomes e termos do jogo: a transcrição erra muito neles.
 - Escolha cenas **pela imagem também**: ulti, explosão, morte, vitória. Só pela transcrição, os lances mais legais ficam de fora.
 - Olhe folhas de miniaturas da gravação inteira (`ffmpeg -vf "fps=1/10,scale=320:-1,tile=8x6"`) e cruze com os picos de som do jogo.
 - Se alguém fala de um lance ("olha a ulti na parede!"), **o lance tem que aparecer**. Confira em qual luta foi; lances parecidos enganam.
@@ -41,6 +41,7 @@ Num vídeo já exportado e longo, dá para trocar só um pedaço:
 - Olhe em 246x138: se não der para ler, refaça. 1280x720, menos de 2 MB.
 
 ## Conferir antes de entregar
+- [ ] A legenda aparece no **arquivo exportado**, não só na janela.
 - [ ] Olhei quadros do começo, do meio, do fim e de cada efeito.
 - [ ] Nenhum clipe sobreposto na mesma faixa nem buraco preto.
 - [ ] Voz acima do jogo, medida, não suposta.

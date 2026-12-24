@@ -1,6 +1,6 @@
 # Receitas testadas (FilmCraft 0.21.1, Flatpak, Linux)
 
-`fc` é o `scripts/fc.py` (veja o `SKILL.md`). Um comando por linha num arquivo `.jsonl`; troque os IDs pelos que os comandos devolvem ou pelos do `inspect sequence`.
+`fc` é o `scripts/fc.py` e `PASTA_DA_SKILL` é a pasta dele; o caminho completo está no `SKILL.md`. Um comando por linha num arquivo `.jsonl`; troque os IDs pelos que os comandos devolvem ou pelos do `inspect sequence`.
 **Tempo em ticks: 1 segundo = 254016000000.** Nas receitas abaixo, `time` é o tempo na linha do tempo.
 
 ## Criar o projeto (antes de abrir a janela)
@@ -17,7 +17,7 @@ fc janela exec file.import '{"paths":["/abs/video.mp4","/abs/pop.wav","/abs/meme
 fc janela run /abs/edicao.jsonl
 fc janela exec file.save
 fc arquivo "$P" render --seconds 3 --out quadro.png      # só lê; salve antes, senão mostra a versão antiga
-fc janela export /abs/final.mp4 --settings '{"hardwareEncoding":"auto"}' --gpu-rendering auto
+fc janela export /abs/final.mp4 --settings '{"hardwareEncoding":"auto","burnCaptions":true}' --gpu-rendering auto
 ```
 `render` não funciona pela janela, por isso lê o arquivo salvo.
 
@@ -26,7 +26,7 @@ fc janela export /abs/final.mp4 --settings '{"hardwareEncoding":"auto"}' --gpu-r
 fc arquivo "$P" --save exec file.import '{"paths":["/abs/video.mp4"]}'
 fc arquivo "$P" --save run edicao.jsonl
 fc arquivo "$P" render --seconds 3 --out quadro.png
-fc arquivo "$P" export /abs/final.mp4 --settings '{"hardwareEncoding":"auto"}' --gpu-rendering auto
+fc arquivo "$P" export /abs/final.mp4 --settings '{"hardwareEncoding":"auto","burnCaptions":true}' --gpu-rendering auto
 ```
 `fc solto export --list-presets` mostra os formatos.
 
@@ -63,6 +63,27 @@ Medido em 1080p60 H.264, com legendas, num Ryzen 7 5700X e RTX 3060 (trechos de 
 {"id":"timeline.place","params":{"item":11,"track":"A3","seconds":1}}
 {"id":"timeline.setTrack","params":{"track":"A3","name":"Efeitos","volumeDb":-6}}
 ```
+
+## Legenda de todas as falas
+O FilmCraft 0.21.1 mostra `transcript.generate`, mas vem **sem** reconhecimento de fala. Transcreva por fora com o Whisper e traga o resultado. Uma pessoa por arquivo de voz, já importado e na linha do tempo:
+```bash
+ffmpeg -i gravacao.mkv -map 0:a:1 voz-eu.wav        # confira com ffprobe qual faixa é qual
+whisper voz-eu.wav --model small --language pt --word_timestamps True --output_format json
+python3 PASTA_DA_SKILL/scripts/transcricao.py 12 voz-eu.json --pessoa Eu --corrigir uti=ult >> legenda.jsonl
+```
+O `12` é o item do arquivo de voz no projeto. Depois de cada `transcript.set`, acrescente ao `.jsonl`:
+```json
+{"id":"transcript.createCaptions","params":{"maxChars":38,"lines":1,"name":"Eu"}}
+{"id":"transcript.delete","params":{"items":[12]}}
+```
+O `delete` faz a próxima pessoa ganhar uma faixa só dela; as legendas já criadas ficam. Por fim, o visual de cada faixa, com `margin` diferente para uma não cobrir a outra:
+```json
+{"id":"captions.setStyle","params":{"track":"C1","size":64,"color":"#ffffff","background":false,"outline":6,"outlineColor":"#000000","anchor":"bottom","margin":0.08}}
+```
+- A faixa **mais nova** é a C1 e empurra as outras. Confira os nomes com `captions.list`.
+- Crie as legendas **depois** dos cortes: elas seguem a linha do tempo daquele momento.
+- **Ao exportar, a legenda não aparece no vídeo** sem `"burnCaptions":true` no `--settings`. Para um arquivo separado: `captions.export` com `path` terminando em `.srt`.
+- Já tem um SRT com os tempos do vídeo editado? Use `captions.import` com `path` e `name`.
 
 ## Fala gigante
 `track` aqui é o índice da faixa de vídeo **contando do zero** (3 = V4). `newClip` evita que o texto entre num gráfico já existente.
