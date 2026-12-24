@@ -8,7 +8,7 @@ description: Editar vídeo (principalmente gameplay) no FilmCraft para Linux, co
 ## Regra principal
 O resultado é o **projeto aberto na janela**, com cada plano como clipe e cada coisa na sua faixa, para a pessoa mexer junto.
 - Não gere o vídeo final por fora com ffmpeg/Python. Scripts servem para **preparar material** (transcrição, efeito sonoro, limpeza de áudio) e para gerar a lista de comandos.
-- Exporte só quando pedirem. Para conferir, use `render --seconds` e **olhe a imagem**.
+- Exporte só quando pedirem. Para conferir, salve, use `render --seconds` e **olhe a imagem**.
 - Nunca altere a gravação original. Antes de editar um projeto que já existe: `cp p.fcproj p_AAAA-MM-DD_HHMM.fcproj`.
 - Depois de cada bloco: salve, diga o que mudou e espere a pessoa olhar.
 

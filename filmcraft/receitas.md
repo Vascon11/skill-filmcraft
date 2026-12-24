@@ -1,17 +1,34 @@
 # Receitas testadas (FilmCraft 0.21.1, Flatpak, Linux)
 
-Um comando por linha num arquivo `.jsonl`; rode com `fc run arquivo.jsonl`. Troque os IDs pelos que os comandos devolvem ou por `fc inspect sequence`.
+`fc` é o `scripts/fc.py` (veja o `SKILL.md`). Um comando por linha num arquivo `.jsonl`; troque os IDs pelos que os comandos devolvem ou pelos do `inspect sequence`.
 **Tempo em ticks: 1 segundo = 254016000000.** Nas receitas abaixo, `time` é o tempo na linha do tempo.
 
-## Criar, importar, conferir, exportar
+## Criar o projeto (antes de abrir a janela)
 ```bash
-fc probe video.mp4
-fc exec file.newSequence name=Corte width=1920 height=1080 fps=60 video=5 audio=4 --save-as "$P"
-fc --project "$P" --save exec file.import '{"paths":["/abs/video.mp4","/abs/pop.wav","/abs/meme.png"]}'
-fc --project "$P" render --seconds 3 --out quadro.png
-fc --project "$P" export final.mp4 --settings '{"hardwareEncoding":"auto"}' --gpu-rendering auto
+fc solto probe video.mp4
+fc solto exec file.newSequence name=Corte width=1920 height=1080 fps=60 video=5 audio=4 --save-as "$P"
 ```
-`export --list-presets` mostra os formatos.
+
+## Com a janela aberta (o normal)
+Tudo passa pela janela. **Não** use `fc arquivo ... --save` no mesmo projeto: uma edição apagaria a outra.
+```bash
+fc abrir "$P"
+fc janela exec file.import '{"paths":["/abs/video.mp4","/abs/pop.wav","/abs/meme.png"]}'
+fc janela run /abs/edicao.jsonl
+fc janela exec file.save
+fc arquivo "$P" render --seconds 3 --out quadro.png      # só lê; salve antes, senão mostra a versão antiga
+fc janela export /abs/final.mp4 --settings '{"hardwareEncoding":"auto"}' --gpu-rendering auto
+```
+`render` não funciona pela janela, por isso lê o arquivo salvo.
+
+## Sem janela
+```bash
+fc arquivo "$P" --save exec file.import '{"paths":["/abs/video.mp4"]}'
+fc arquivo "$P" --save run edicao.jsonl
+fc arquivo "$P" render --seconds 3 --out quadro.png
+fc arquivo "$P" export /abs/final.mp4 --settings '{"hardwareEncoding":"auto"}' --gpu-rendering auto
+```
+`fc solto export --list-presets` mostra os formatos.
 
 ## Exportar rápido (placa de vídeo)
 Na linha de comando, a placa vem **desligada**. São duas opções, e o ganho grande só aparece com **as duas juntas**:
