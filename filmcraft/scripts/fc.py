@@ -95,10 +95,15 @@ def ponte(sessao, argumentos, **opcoes):
     return subprocess.run(comando, env=ambiente(sessao), **opcoes)
 
 
-def responde(sessao):
+def na_tela(sessao):
+    """O projeto que a janela mostra agora. None se ela não responde, "" se ainda não foi salvo."""
     if not porta_ocupada(sessao["porta"]):
-        return False
-    return ponte(sessao, ["inspect", "project"], capture_output=True).returncode == 0
+        return None
+    r = ponte(sessao, ["inspect", "project"], capture_output=True)
+    try:
+        return json.loads(r.stdout)["path"] or "" if r.returncode == 0 else None
+    except (ValueError, KeyError):
+        return None
 
 
 def ler_sessao():
@@ -126,8 +131,12 @@ def abrir(argumentos):
     if not projeto.is_file():
         erro(f"não achei o projeto {projeto}")
     anterior = ler_sessao()
-    if anterior and responde(anterior):
-        erro(f"já há uma janela aberta por aqui, com {anterior['projeto']}. Use `janela` ou feche-a antes.")
+    teste = subprocess.run([*cli(), "--project", str(projeto), "inspect", "project"], capture_output=True)
+    if teste.returncode:
+        erro(f"o FilmCraft não conseguiu ler o projeto:\n{teste.stderr.decode('utf-8', 'replace').strip()}")
+    aberto = na_tela(anterior) if anterior else None
+    if aberto is not None:
+        erro(f"já há uma janela aberta por aqui, com {aberto or 'um projeto novo'}. Use `janela` ou feche-a antes.")
     if porta_ocupada(porta):
         erro(f"a porta {porta} está em uso. Tente --porta {porta + 1}")
     sessao = {"porta": porta, "token": secrets.token_hex(32), "projeto": str(projeto)}
@@ -141,13 +150,14 @@ def abrir(argumentos):
             [*janela(), "--control", str(porta), str(projeto)], env=ambiente(sessao),
             stdin=subprocess.DEVNULL, stdout=saida, stderr=saida, **separado)
     for _ in range(60):
-        if responde(sessao):
+        mostrado = na_tela(sessao)
+        if mostrado and Path(mostrado).resolve() == projeto:
             print(f"Janela aberta com {projeto}")
             return 0
         if processo.poll() not in (None, 0):
             break
         time.sleep(1)
-    erro(f"a janela não respondeu. Veja {registro}")
+    erro(f"a janela não mostrou o projeto. Veja o que aparece nela e o registro em {registro}")
 
 
 def na_janela(argumentos):
@@ -157,22 +167,65 @@ def na_janela(argumentos):
     return ponte(sessao, argumentos).returncode
 
 
+def comandos_pedidos(argumentos):
+    """Os pares (comando, parâmetros) de um `exec` ou das linhas de um `run`."""
+    if "exec" in argumentos:
+        comando, *resto = argumentos[argumentos.index("exec") + 1:] or [""]
+        parametros = {}
+        for r in resto:
+            if r.startswith("{"):
+                parametros.update(json.loads(r))
+            elif "=" in r and not r.startswith("--"):
+                chave, _, valor = r.partition("=")
+                parametros[chave] = valor
+        yield comando, parametros
+    elif "run" in argumentos:
+        for nome in argumentos[argumentos.index("run") + 1:]:
+            if Path(nome).is_file():
+                for linha in Path(nome).read_text(encoding="utf-8-sig").splitlines():
+                    if linha.strip() and not linha.lstrip().startswith("#"):
+                        dados = json.loads(linha)
+                        yield dados.get("id", ""), dados.get("params") or {}
+
+
+def proteger(argumentos, projeto=None):
+    """Para antes de gravar, por fora, no projeto que está aberto na janela."""
+    sessao = ler_sessao()
+    if not sessao or not porta_ocupada(sessao["porta"]):
+        return
+    # A pessoa pode ter aberto outro projeto pela própria janela. Sem resposta, vale o do `abrir`.
+    aberto = na_tela(sessao)
+    aberto = Path(sessao["projeto"] if aberto is None else aberto).resolve() if aberto != "" else None
+    aviso = "este projeto está aberto na janela, e gravar por aqui faria uma edição apagar a outra. Use `janela`."
+    if projeto and projeto == aberto and ("--save" in argumentos or "exec" in argumentos or "run" in argumentos):
+        erro(aviso)
+    destinos = [argumentos[i + 1] for i, a in enumerate(argumentos[:-1]) if a == "--save-as"]
+    try:
+        destinos += [p["path"] for c, p in comandos_pedidos(argumentos) if c.startswith("file.save") and p.get("path")]
+    except (ValueError, AttributeError):
+        pass  # Comando mal escrito: o próprio FilmCraft explica o erro.
+    if any(Path(d).resolve() == aberto for d in destinos):
+        erro(aviso)
+
+
 def no_arquivo(argumentos):
     if len(argumentos) < 2:
         erro("use: arquivo PROJETO ARGUMENTOS...")
     projeto = Path(argumentos[0]).resolve()
-    sessao = ler_sessao()
-    if "--save" in argumentos and sessao and Path(sessao["projeto"]) == projeto and responde(sessao):
-        erro("este projeto está aberto na janela, e salvar por aqui faria uma edição apagar a outra. Use `janela`.")
+    proteger(argumentos[1:], projeto)
     return subprocess.run([*cli(), "--project", str(projeto), *argumentos[1:]]).returncode
+
+
+def solto(argumentos):
+    proteger(argumentos)
+    return subprocess.run([*cli(), *argumentos]).returncode
 
 
 def main():
     # Sem isto, os acentos saem trocados no terminal do Windows.
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    modos = {"abrir": abrir, "janela": na_janela, "arquivo": no_arquivo,
-             "solto": lambda a: subprocess.run([*cli(), *a]).returncode}
+    modos = {"abrir": abrir, "janela": na_janela, "arquivo": no_arquivo, "solto": solto}
     if len(sys.argv) < 3 or sys.argv[1] not in modos:
         print(__doc__)
         return 0 if sys.argv[1:] in (["-h"], ["--help"]) else 2
