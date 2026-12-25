@@ -56,4 +56,6 @@ Sons com menos de 0,4 s voltam como `"skipped":"silent"`. Neles, ajuste à mão 
 ```json
 {"id":"effects.setParam","params":{"clip":25,"effect":"volume","param":"level","value":-11}}
 ```
+**Não deixe estourar.** O `autoMatch` olha a média, então som de pancada (`explosao`, `tiro`, `tambores`) pode passar do limite e distorcer. Some o `gainDb` da resposta com o pico: se passar de -6, ponha a diferença no `level`. Pico de -3 dB com `gainDb` 7 dá 4, então o `level` é -10.
+
 Se a voz sumir ou o efeito não aparecer, mude o `target` e avise a pessoa: você mede o volume, mas quem ouve é ela.
