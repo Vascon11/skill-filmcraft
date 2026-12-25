@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Biblioteca de memes e efeitos sonoros da pessoa, com um catálogo que diz quando usar cada um.
 
-  biblioteca.py criar PASTA       cria imagens/, sons/ e catalogo.md, e guarda onde a biblioteca está
+  biblioteca.py criar [PASTA]     cria imagens/, sons/ e catalogo.md, e guarda onde a biblioteca está
+                                  (sem PASTA: ~/.config/skill-filmcraft/midia)
   biblioteca.py atualizar         põe no catálogo uma ficha em branco para cada arquivo novo
   biblioteca.py conferir          mostra as medidas de cada arquivo e o que falta no catálogo
 
@@ -15,7 +16,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-ONDE = Path.home() / ".config" / "skill-filmcraft" / "biblioteca.txt"
+CONFIG = Path.home() / ".config" / "skill-filmcraft"
+ONDE = CONFIG / "biblioteca.txt"
+PADRAO = CONFIG / "midia"
 TIPOS = {
     "imagens": {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".webm"},
     "sons": {".mp3", ".wav", ".ogg", ".opus", ".m4a", ".flac"},
@@ -50,11 +53,12 @@ def erro(texto):
 
 
 def pasta():
-    if not ONDE.is_file():
-        erro("ainda não há biblioteca. Use: criar PASTA")
-    p = Path(ONDE.read_text(encoding="utf-8-sig").strip())
+    p = Path(ONDE.read_text(encoding="utf-8-sig").strip()) if ONDE.is_file() else PADRAO
+    if not p.is_dir():
+        erro(f"não achei a pasta {p}. Mudou de lugar? Use: criar PASTA" if ONDE.is_file()
+             else "ainda não há biblioteca. Use: criar [PASTA]")
     if not (p / "catalogo.md").is_file():
-        erro(f"não achei o catalogo.md em {p}. A pasta mudou de lugar? Use: criar PASTA")
+        erro(f"há uma pasta em {p}, mas sem catálogo. Use: criar \"{p}\" (os arquivos dela ficam como estão)")
     return p
 
 
@@ -75,6 +79,13 @@ def ler_catalogo(base):
         except UnicodeDecodeError:
             texto = bruto.decode("cp1252", "replace")  # "ANSI" do Bloco de Notas
     return texto.replace("\r\n", "\n")
+
+
+def fora_do_lugar(base):
+    """Memes e sons que não estão em imagens/ nem em sons/, ou estão na pasta trocada."""
+    todas = set().union(*TIPOS.values())
+    certos = {a for _, a, _ in arquivos(base)}
+    return [a for a in sorted(base.rglob("*")) if a.suffix.lower() in todas and a.is_file() and a not in certos]
 
 
 def fichas(base):
@@ -158,6 +169,8 @@ def conferir():
             medida = "não consegui ler o arquivo"
         situacao = "ok" if tem_uso(catalogo.get(nome, "")) else "SEM FICHA" if nome not in catalogo else "FALTA O USO"
         print(f"  {situacao:<11}  {tipo}/{nome}  ({medida})")
+    for arquivo in fora_do_lugar(base):
+        print(f"  FORA DO LUGAR  {arquivo.relative_to(base).as_posix()}: mova para imagens/ ou sons/")
     for nome in catalogo.keys() - vistos:
         print(f"  SEM ARQUIVO  {nome}")
 
@@ -166,8 +179,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     argumentos = sys.argv[1:]
-    if len(argumentos) == 2 and argumentos[0] == "criar":
-        criar(argumentos[1])
+    if argumentos[:1] == ["criar"] and len(argumentos) <= 2:
+        criar(argumentos[1] if len(argumentos) == 2 else PADRAO)
     elif argumentos == ["atualizar"]:
         atualizar()
     elif argumentos == ["conferir"]:
