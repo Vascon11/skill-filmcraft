@@ -58,6 +58,7 @@ A biblioteca fica no seu computador. Cuidado ao compartilhar: memes e áudios po
 - [`licoes.md`](filmcraft/licoes.md): o que aprendemos com vídeos de verdade
 - [`biblioteca.md`](filmcraft/biblioteca.md): como usar os memes e sons da pessoa
 - [`estilos/`](filmcraft/estilos): as personalidades
+- [`midia/`](filmcraft/midia/LISTA.md): sons, figuras e memes de uso livre, prontos para usar
 
 ## Dica para gravar
 Separe jogo, microfone e Discord em **faixas de áudio diferentes** no OBS. É o que mais muda a qualidade da edição.

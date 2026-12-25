@@ -35,6 +35,8 @@ O resultado é o **projeto aberto na janela**, com cada plano como clipe e cada 
 
 Comandos prontos e testados: `receitas.md`. Leia antes de montar.
 
+Sons, figuras e memes prontos: `midia/LISTA.md`. Olhe lá, e em `~/.config/skill-filmcraft/midia/` (os da pessoa), antes de criar ou procurar outros.
+
 ## Falar com o FilmCraft
 Use sempre `scripts/fc.py`. Ele guarda a porta e o token da sessão, então cada comando funciona sozinho: variáveis e funções do terminal **não** passam de um comando para o outro.
 
