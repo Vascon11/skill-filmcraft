@@ -63,7 +63,7 @@ Medido em 1080p60 H.264, com legendas, num Ryzen 7 5700X e RTX 3060 (trechos de 
 {"id":"timeline.place","params":{"item":11,"track":"A3","seconds":1}}
 {"id":"timeline.setTrack","params":{"track":"A3","name":"Efeitos","volumeDb":-6}}
 ```
-Sons e figuras prontos: `midia/LISTA.md`.
+Este é o jeito rápido, para um efeito só. Com vários, siga o `biblioteca.md`, que acerta o tempo e iguala o volume; nele, a faixa fica em 0 dB. Sons e figuras prontos: `midia/LISTA.md`.
 
 ## Legenda de todas as falas
 O FilmCraft 0.21.1 mostra `transcript.generate`, mas vem **sem** reconhecimento de fala. Transcreva por fora com o Whisper e traga o resultado. Uma pessoa por arquivo de voz, já importado e na linha do tempo:

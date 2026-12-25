@@ -1,5 +1,5 @@
 # Sons e figuras prontos
-Tudo aqui é de uso livre, inclusive em vídeo monetizado. Origem no fim. **Procure também em `~/.config/skill-filmcraft/midia/`**: lá ficam os memes e as falas da própria pessoa, que não vão para o GitHub.
+Tudo aqui é de uso livre, inclusive em vídeo monetizado. Origem no fim. Os memes e as falas da própria pessoa ficam na biblioteca dela, que não vai para o GitHub. Como escolher entre os dois, acertar o tempo e o volume: `biblioteca.md`.
 
 Use pouco e com motivo: um som ou figura só entra se reforçar o que está na tela. Não repita o mesmo no vídeo.
 
@@ -16,7 +16,7 @@ Use pouco e com motivo: um som ou figura só entra se reforçar o que está na t
 | Tensão, revelação | `suspense` `tambores` `alerta` `porta-rangendo` |
 | Outros | `censura` (palavrão) `agua` |
 
-O pico é perto de -3 dB em quase todos: na faixa de efeitos, comece com `volumeDb` entre -12 e -6 e deixe a voz sempre por cima.
+O pico é perto de -3 dB em quase todos, alto demais para usar direto: iguale o volume como em `biblioteca.md` e deixe a voz sempre por cima.
 
 ## Figuras (`imagens/`, PNG transparente)
 - **Apontar:** `seta` (aponta para a esquerda; gire com `motion` / `rotation`), `circulo`, `xis`, `certo`, `explosao`, `balao-vazio`.
@@ -24,10 +24,10 @@ O pico é perto de -3 dB em quase todos: na faixa de efeitos, comece com `volume
 - **Palavras:** `texto-ladrao`, `-morreu`, `-confia`, `-calma`, `-socorro`, `-ulti`, `-de-novo`, `-fonte-confia`, `-interrogacoes`, `-exclamacoes`, `-f`, `-aprovado`.
 - **Pinturas que viraram meme (JPG, sem transparência):** `pintura-ducreux-zoando` (apontando e rindo), `pintura-courbet-desespero` (mãos na cabeça).
 
-Colocar no vídeo: "Imagem ou meme por cima", em `receitas.md`.
+Colocar no vídeo: "Colocar", em `biblioteca.md`.
 
 ## Acrescentar
-Aqui só entra o que é próprio, CC0 ou domínio público, com a origem anotada abaixo. O repositório é público: meme famoso, trecho de vídeo dos outros, música e voz de alguém sem autorização vão para a pasta pessoal.
+Aqui só entra o que é próprio, CC0 ou domínio público, com a origem anotada abaixo. O repositório é público: meme famoso, trecho de vídeo dos outros, música e voz de alguém sem autorização vão para a biblioteca da pessoa.
 
 ## Origem
 - **Sons gravados, CC0**, de rubberduck: `gongo` `explosao` `vidro-quebrando` `mola-de-verdade` `agua` `descarga` `batida-de-porta` `porta-rangendo` `pratos-caindo` `tiro` `plop` `estranho` ([100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx)); `trovao` ([100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2)).

@@ -28,14 +28,13 @@ O resultado é o **projeto aberto na janela**, com cada plano como clipe e cada 
    Dá para misturar ("resenha com um pouco de caótico"): use a base do primeiro e só os enfeites do segundo.
    Se o estilo e o `licoes.md` discordarem (duração dos trechos, abertura, texto), **vale o estilo**.
 2. **Analise a gravação** (`licoes.md`, parte 1): faixas de áudio, transcrição, momentos bons **pela fala e pela imagem**.
-   Se existir `~/.config/skill-filmcraft/biblioteca.txt`, a pessoa tem memes e efeitos próprios: leia `biblioteca.md` e proponha onde usar. Leia também quando ela quiser guardar ou descrever memes e sons.
 3. **Monte um primeiro corte** e mostre. Para estilo novo, faça antes um **teste de 2 minutos**.
 4. **Refine** com o que a pessoa disser. Anote as preferências dela em `~/.config/skill-filmcraft/preferencias.md` e leia esse arquivo no começo de cada vídeo, se existir.
 5. **Confira** (lista no fim de `licoes.md`) e exporte quando pedirem. Sempre com as duas opções da placa ("Exportar rápido", em `receitas.md`): fica várias vezes mais rápido.
 
 Comandos prontos e testados: `receitas.md`. Leia antes de montar.
 
-Sons, figuras e memes prontos: `midia/LISTA.md`. Olhe lá, e em `~/.config/skill-filmcraft/midia/` (os da pessoa), antes de criar ou procurar outros.
+Memes, figuras e efeitos sonoros: leia `biblioteca.md` antes de usar qualquer um, ou quando a pessoa quiser guardar ou descrever os dela. Há os **da pessoa** (biblioteca) e os **prontos** que vêm com a skill (`midia/LISTA.md`). Olhe os dois antes de criar ou procurar outros.
 
 ## Falar com o FilmCraft
 Use sempre `scripts/fc.py`. Ele guarda a porta e o token da sessão, então cada comando funciona sozinho: variáveis e funções do terminal **não** passam de um comando para o outro.
