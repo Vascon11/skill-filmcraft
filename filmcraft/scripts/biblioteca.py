@@ -5,6 +5,7 @@
                                   (sem PASTA: ~/.config/skill-filmcraft/midia)
   biblioteca.py atualizar         põe no catálogo uma ficha em branco para cada arquivo novo
   biblioteca.py conferir          mostra as medidas de cada arquivo e o que falta no catálogo
+  biblioteca.py medir ARQUIVO...  mostra só as medidas, de qualquer arquivo (serve para o midia/ da skill)
 
 Nenhuma ficha é apagada nem mudada: `atualizar` só acrescenta as novas no fim do catálogo.
 """
@@ -127,6 +128,21 @@ def medir_imagem(arquivo):
     return f"{video['width']}x{video['height']}" + (f", {duracao:.2f} s" if duracao > 0.1 else "")
 
 
+def medida(arquivo):
+    try:
+        return medir_som(arquivo) if arquivo.suffix.lower() in TIPOS["sons"] else medir_imagem(arquivo)
+    except FileNotFoundError:
+        erro("não achei o ffmpeg")
+    except (subprocess.CalledProcessError, KeyError, IndexError, ValueError):
+        return "não consegui ler o arquivo"
+
+
+def medir(nomes):
+    for nome in nomes:
+        arquivo = Path(nome)
+        print(f"  {arquivo.name}  ({medida(arquivo) if arquivo.is_file() else 'não existe'})")
+
+
 def criar(destino):
     base = Path(destino).expanduser().resolve()
     for tipo in TIPOS:
@@ -161,14 +177,8 @@ def conferir():
         if nome in vistos:
             print(f"  ATENÇÃO  {nome}: há uma imagem e um som com o mesmo nome; renomeie um")
         vistos.add(nome)
-        try:
-            medida = medir_som(arquivo) if tipo == "sons" else medir_imagem(arquivo)
-        except FileNotFoundError:
-            erro("não achei o ffmpeg")
-        except (subprocess.CalledProcessError, KeyError, IndexError, ValueError):
-            medida = "não consegui ler o arquivo"
         situacao = "ok" if tem_uso(catalogo.get(nome, "")) else "SEM FICHA" if nome not in catalogo else "FALTA O USO"
-        print(f"  {situacao:<11}  {tipo}/{nome}  ({medida})")
+        print(f"  {situacao:<11}  {tipo}/{nome}  ({medida(arquivo)})")
     for arquivo in fora_do_lugar(base):
         print(f"  FORA DO LUGAR  {arquivo.relative_to(base).as_posix()}: mova para imagens/ ou sons/")
     for nome in catalogo.keys() - vistos:
@@ -185,6 +195,8 @@ def main():
         atualizar()
     elif argumentos == ["conferir"]:
         conferir()
+    elif argumentos[:1] == ["medir"] and len(argumentos) > 1:
+        medir(argumentos[1:])
     else:
         print(__doc__)
         return 0 if argumentos in (["-h"], ["--help"]) else 2
